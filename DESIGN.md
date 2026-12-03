@@ -8,10 +8,10 @@ The screen recording identified by the user is the intended primary reference. I
 
 ## Design principles
 
-- Build a calm, premium dark interface from rounded rectangular cards arranged on a consistent Bento grid.
+- Build a calm, premium interface from rounded rectangular cards arranged on a consistent Bento grid. The dark theme uses neutral black and gray surfaces, orange actions, and restrained cobalt hover borders.
 - Let content determine card size and hierarchy. Projects and the hero receive the strongest emphasis; supporting facts and links remain quieter.
 - Use a shared spacing, radius, typography, and color system. Align card edges to the grid and keep gutters consistent.
-- Use indigo surfaces as the dominant color. Reserve cyan for restrained focus, border, and hover emphasis; coral for primary actions; crimson for small accents; lime for status and real GitHub activity.
+- Use neutral black and gray surfaces in dark mode. Keep the existing orange accent, cobalt hover border, and blue profile-image shadow unchanged.
 - Use subtle borders and soft shadows to separate surfaces. Avoid neon bloom, strong gradients, decorative clutter, and continuous motion.
 - Keep every visible claim grounded in the current repository or information supplied by Sanskar. Do not invent experience, awards, statistics, project results, contribution data, or active work.
 - Do not carry forward the existing mosaic or any tile-flipping behavior.
@@ -20,21 +20,20 @@ The screen recording identified by the user is the intended primary reference. I
 
 Define the palette once in `src/styles/global.css`. Components and section styles should reference tokens instead of repeating raw colors.
 
-| Token | Value | Intended use |
-| --- | --- | --- |
-| `--color-background` | `#17142A` | Page canvas |
-| `--color-card-primary` | `#51449A` | Hero and featured project surfaces |
-| `--color-card-secondary` | `#302A50` | Supporting cards and inset areas |
-| `--color-highlight` | `#00FFFF` | Thin borders, focus rings, small interactive accents |
-| `--color-text-primary` | `#F2F4F7` | Main headings and body text |
-| `--color-text-secondary` | `#C5C2D6` | Supporting copy and metadata |
-| `--color-button-primary` | `#FF654A` | Primary CTA backgrounds |
-| `--color-accent-small` | `#E65378` | Small decorative/status accents only |
-| `--color-status-success` | `#70D65E` | Positive status indicators and GitHub activity intensity |
-| `--color-linkedin` | `#0A66C2` | LinkedIn link or icon accent |
-| `--color-linkedin-hover` | `#004182` | LinkedIn hover/active state |
+| Token | Light | Dark | Intended use |
+| --- | --- | --- | --- |
+| `--bg` | `#FFFFFF` | `#000000` | Page canvas |
+| `--hero-bg` | `#F7F6F2` | `#0F0F0F` | Hero card |
+| `--surface` | `#FFFFFF` | `#0B0B0B` | Cards and controls |
+| `--surface-muted` | `#F7F6F2` | `#141414` | Inset areas and quiet hover surfaces |
+| `--text` | `#111820` | `#F5F5F5` | Primary text |
+| `--muted` | `#68727D` | `#A3A3A3` | Supporting text |
+| `--border` | `#E8E6E0` | `#2A2A2A` | Surface boundaries |
+| `--accent` | `#F28C28` | `#FF962F` | Primary actions |
+| `--accent-hover` | `#DF7818` | `#FFAD58` | Action hover |
+| `--nav-bg` | `rgba(255, 255, 255, 0.92)` | `rgba(0, 0, 0, 0.92)` | Navigation surface |
 
-Use the page background for primary CTA text on coral; this pair has approximately 6.16:1 contrast. Primary text on the primary card is approximately 7.21:1, and secondary text on the secondary card is approximately 7.67:1. Preserve at least 4.5:1 contrast for normal text and 3:1 for large text and meaningful interface boundaries. Do not use cyan or crimson for long copy. Recheck all actual foreground/background pairs when coding.
+The dark primary and muted text colors have at least 7.30:1 contrast against the darkest card surfaces, and black CTA text has at least 9.66:1 contrast against the orange action color. These exceed WCAG AA's 4.5:1 normal-text threshold. Provide at least 3:1 contrast for control boundaries and focus indicators needed to identify an interactive element; decorative card separators may remain subtle. Keep the cobalt hover border and blue profile-image shadow as intentional accents.
 
 ### GitHub graph colors
 
@@ -85,6 +84,10 @@ The following is the proposed content hierarchy and card map pending comparison 
 Navbar above; footer below. *Conditional on verified information being available.
 ```
 
+### Implemented overview layout
+
+The current page places the Hero first, followed by a two-row overview: GitHub Contributions and Skills sit side by side in the first row; the full-width Learning DSA dashboard sits in the second row. The overview cards stack below 900px. Learning DSA uses a charcoal surface in both themes with gray inset panels for Contest, Problems solved, Badges, and Submissions. Its profile action is a direct LeetCode link; dashboard metrics remain visible without hover.
+
 ### Section placement and purpose
 
 1. **Navbar:** A compact top bar with the Sanskar wordmark/name, in-page links, a resume action, and a clear contact CTA. Keep it visually quiet so the hero remains the first focal point.
@@ -124,15 +127,23 @@ Use the supplied resume at `public/assets/Sanskar_Solapure_Resume.pdf` for the w
 
 ## GitHub statistics and contribution data
 
-The current codebase contains a GitHub profile link only; it has no stats service or contribution graph. Do not draw a hand-authored calendar or use random/demo contribution values.
+The `api/github-contributions.js` Vercel Function retrieves the public contribution calendar for `solapuresanskar01-spec` through GitHub GraphQL. Do not draw a hand-authored calendar or use random/demo contribution values.
 
 For genuine contribution activity, use GitHub's GraphQL `contributionsCollection.contributionCalendar` and its day `date`, `contributionCount`, `contributionLevel`, and `color` fields. GitHub documents the contribution calendar fields and GraphQL authentication in its [GraphQL user reference](https://docs.github.com/en/graphql/reference/users) and [GraphQL call guide](https://docs.github.com/en/graphql/guides/forming-calls-with-graphql).
 
-GraphQL authentication requires a credential. If this portfolio is deployed on Vercel, request the calendar through a small server-side Vercel Function, read a least-privilege token from a server-only environment secret, and return only the public fields needed by the UI. Do not use a `VITE_`-prefixed token, embed a token in client JavaScript, commit a secret, or expose it in logs. Vercel documents function runtime environment variables as a place for sensitive values in its [environment variable documentation](https://vercel.com/docs/environment-variables).
+GraphQL authentication requires a credential. The GitHub function reads its token from a server-only environment secret and returns only the public fields needed by the UI. Do not use a `VITE_`-prefixed token, embed a token in client JavaScript, commit a secret, or expose it in logs. Vercel documents function runtime environment variables as a place for sensitive values in its [environment variable documentation](https://vercel.com/docs/environment-variables).
 
 Cache the response server-side with a reasonable refresh interval and expose no private-repository contribution details. The user profile is `solapuresanskar01-spec`; display only data GitHub returns for that profile. On request failure, rate limiting, or missing configuration, replace the graph with an honest message such as “Contribution history is temporarily unavailable.” Keep the stats card unavailable/omitted too; do not convert a failed request into zeros or invent an update time. The contribution graph's visible legend and accessible labels must describe the actual data.
 
-This requires a server-side endpoint and Vercel environment configuration that do not exist in the current repository. If that infrastructure is not approved or available, defer the live graph and explain why; never put a personal access token in the frontend to make the graph work.
+The function caches successful responses with `s-maxage=3600` and `stale-while-revalidate=86400`, so the edge cache refreshes at most hourly while a previously fetched public response can be served during revalidation. Local Vite development does not execute Vercel functions; the graph can therefore show its unavailable state when `npm run dev` is used directly.
+
+## LeetCode profile and DSA dashboard
+
+The Learning DSA dashboard uses public, unauthenticated data from `https://leetcode.com/graphql` through `api/leetcode-profile.js`. This is an unofficial LeetCode source, not a supported public API; its schema or availability may change, and requests may be blocked by LeetCode or its bot protection. Never use a session cookie, CSRF token, or login for this profile request. The function selects only the verified `matchedUser` submission totals, `allQuestionsCount`, `userCalendar`, `userContestRanking`, and badge fields, and returns normalized public data only.
+
+The charcoal dashboard remains charcoal in both themes. Its gray panels show Contest Rating, Global Ranking, and Attended; a segmented Easy/Medium/Hard solved ring and per-difficulty totals; badge count and the first returned badge name; and submissions, active days, the current streak when present, and a sparse calendar. A null global ranking is labeled “Not ranked yet.” Do not add a rating-history graph, attempting count, or all-time maximum streak unless LeetCode later supplies confirmed data for them. Calendar cells use four display levels derived from daily submission counts: 1, 2–3, 4–6, and 7 or more. Missing calendar dates remain visually empty. The visual levels are an interface scale, not values returned by LeetCode.
+
+`api/leetcode-profile.js` accepts GET only, times out the upstream request after about eight seconds, rejects GraphQL errors even when returned with HTTP 200, validates normalized numeric fields, and emits a separate generic blocked response for challenge pages. It caches successful public results with `s-maxage=3600` and `stale-while-revalidate=86400`: one-hour freshness limits upstream traffic, while the one-day stale window lets an edge cache serve the last successful response during refresh. Errors are not cached as successful data. The browser may keep a validated last-successful response in local storage and identifies it with its saved date; missing fields display as unavailable rather than as zero. Vite development does not run either Vercel function, so live API behavior must be checked after deployment or through a compatible local function runtime.
 
 ## Responsive behavior
 
@@ -228,20 +239,21 @@ public/
     Sanskar_Solapure_Resume.pdf (once supplied at this path)
     [profile photo only after supplied]
 api/
-  github-contributions.js (Vercel Function, only if live GitHub data is approved)
+  github-contributions.js (GitHub GraphQL Vercel Function)
+  leetcode-profile.js (unofficial public LeetCode GraphQL Vercel Function)
 ```
 
-The existing architecture currently has only `App.jsx`, `TileFlip.jsx`, `tiles.js`, and two stylesheet files. `TileFlip.jsx` and the mosaic-specific rules in `src/styles/mosaic.css` should be replaced or retired during implementation; their flip behavior and mosaic placement are not part of this design. Keep `main.jsx` as the React bootstrap. Move verified content into data modules as the layout is split into meaningful section components. Do not create an API function until the data flow and Vercel secret are approved.
+The current overview implementation includes `GitHubContributions.jsx` and `LearningCard.jsx`; the latter owns LeetCode loading, saved data, accessible interactions, and its dashboard panels. The two calendars remain separate because GitHub provides a complete week/day calendar and LeetCode provides a sparse epoch-keyed count map. Keep `main.jsx` as the React bootstrap and static Learning DSA copy in `src/data/learning.js`.
 
 ## Implementation and verification sequence
 
 1. Confirm the recording/reference is available and reconcile the exact card placement, navbar behavior, and spacing against this provisional map.
 2. Confirm the resume path and supply a real profile photo or approve the monogram fallback. Confirm whether Smart Campus is actively being built and provide verified experience/open-source details if those cards should appear.
-3. Confirm the GitHub contribution graph approach and Vercel server-side secret configuration. If not approved, leave graph/stats in an honest unavailable state or omit them.
+3. Keep GitHub GraphQL credentials server-only. LeetCode profile data is fetched publicly and unauthenticated; verify its unofficial GraphQL availability without sending login credentials.
 4. Update the React component structure and semantic navigation; replace mosaic/flip UI with the Bento layout.
 5. Establish color, type, spacing, radius, and responsive tokens in shared CSS.
 6. Add verified content and explicit destinations. Check that the phone number is absent from UI, metadata, and bundled client text.
-7. Add real GitHub data, caching, loading/error states, and graph accessibility only after server-side credentials are configured.
+7. Preserve the two serverless data routes' caching, loading/error states, accessible calendars, and honest unavailable states.
 8. Verify desktop, tablet, and mobile card order, wrapping, page overflow, focus visibility, keyboard/touch navigation, reduced motion, contrast, links, resume delivery, and honest data fallbacks. Then run `npm run lint` and `npm run build`.
 
 ## Open items before implementation
@@ -251,5 +263,6 @@ The existing architecture currently has only `App.jsx`, `TileFlip.jsx`, `tiles.j
 - No profile photo is present. Supply one or use the `SS` monogram fallback.
 - Confirm whether Smart Campus is currently active work. The repository verifies it as a featured project, not an in-progress status.
 - No employment history or outside open-source contribution details are verified. Supply any content that should appear in those sections; otherwise those cards stay omitted.
-- No GitHub graph service or Vercel Function exists. Approve/use server-side GitHub GraphQL credentials through Vercel environment secrets, or defer live stats and graph.
+- GitHub contribution data needs a valid server-only token in the deployed Vercel environment. Local Vite does not run either API function.
+- LeetCode's unauthenticated GraphQL endpoint is unofficial and may change or block server requests; Vercel-side access remains unverified.
 - The repository has no valid live-demo destination configured in project data. Only add one after its URL and availability are verified.

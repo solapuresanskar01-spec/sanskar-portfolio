@@ -1,0 +1,159 @@
+.overview-card {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+  padding: clamp(18px, 2vw, 24px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.portfolio-overview {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.portfolio-cards {
+  display: grid;
+  min-width: 0;
+  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+
+.portfolio-cards > *,
+.portfolio-learning {
+  min-width: 0;
+}
+
+.overview-card__header {
+  min-width: 0;
+  margin-bottom: 22px;
+}
+
+.overview-card__eyebrow {
+  margin-bottom: 7px;
+  color: #a34800;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.overview-card__title {
+  color: var(--text);
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.skills-card__groups {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+}
+
+.skills-card__group {
+  min-width: 0;
+}
+
+.skills-card__group-label {
+  margin-bottom: 9px;
+  color: var(--muted);
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.skills-card__list {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 7px;
+  list-style: none;
+}
+
+.skills-card__chip {
+  max-width: 100%;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.learning-card__subtitle {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.overview-card__action {
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: auto;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 750;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.overview-card__action img {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.learning-card__icon {
+  padding: 3px;
+  border-radius: 5px;
+  background: #f7f6f2;
+}
+
+.overview-card__action:hover {
+  border-color: #0047ab;
+}
+
+.overview-card__action:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overview-card__action {
+    transition: none;
+  }
+}
+
+@media (max-width: 899.5px) {
+  .portfolio-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+[data-theme="dark"] .overview-card__eyebrow {
+  color: var(--accent);
+}

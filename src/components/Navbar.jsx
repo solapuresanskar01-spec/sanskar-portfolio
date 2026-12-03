@@ -1,18 +1,71 @@
 import { useEffect, useRef, useState } from 'react'
-import { Menu, X } from 'lucide-react'
-import { portfolioOwner } from '../data/portfolio.js'
-import SocialLinks from './SocialLinks.jsx'
+import { FileText, Menu, Moon, Sun, X } from 'lucide-react'
+import { BRAND_LABEL, NAV_LINKS, RESUME_FILENAME, RESUME_URL } from '../data/navigation.js'
+import '../styles/navbar.css'
 
-const sectionLinks = [
-  ['Projects', '#projects'],
-  ['Skills', '#skills'],
-  ['About', '#about'],
-  ['Education', '#education'],
-]
+function getInitialActiveHref() {
+  const hash = window.location.hash
+  return NAV_LINKS.some((link) => link.href === hash) ? hash : '#home'
+}
 
-function Navbar() {
+function Navbar({ theme, onToggleTheme }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [activeHref, setActiveHref] = useState(getInitialActiveHref)
+  const headerRef = useRef(null)
   const menuButtonRef = useRef(null)
+
+  const isLightTheme = theme === 'light'
+  const themeLabel = isLightTheme ? 'Switch to dark theme' : 'Switch to bright theme'
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash
+      if (NAV_LINKS.some((link) => link.href === hash)) {
+        setActiveHref(hash)
+      }
+    }
+
+    window.addEventListener('hashchange', handleHashChange)
+    return () => window.removeEventListener('hashchange', handleHashChange)
+  }, [])
+
+  useEffect(() => {
+    const sections = NAV_LINKS
+      .map((link) => ({
+        href: link.href,
+        element: document.getElementById(link.href.slice(1)),
+      }))
+      .filter((section) => section.element)
+
+    if (!sections.length || typeof window.IntersectionObserver === 'undefined') {
+      return undefined
+    }
+
+    const visibility = new Map()
+    const observer = new window.IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        visibility.set(entry.target, entry.isIntersecting)
+      })
+
+      const activeSection = sections
+        .filter(({ element }) => visibility.get(element))
+        .sort(
+          (first, second) =>
+            first.element.getBoundingClientRect().top -
+            second.element.getBoundingClientRect().top,
+        )[0]
+
+      if (activeSection) {
+        setActiveHref(activeSection.href)
+      }
+    }, {
+      rootMargin: '-15% 0px -70% 0px',
+      threshold: 0,
+    })
+
+    sections.forEach(({ element }) => observer.observe(element))
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     if (!isMenuOpen) return undefined
@@ -24,65 +77,146 @@ function Navbar() {
       }
     }
 
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
+    const handlePointerDown = (event) => {
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setIsMenuOpen(false)
+      }
+    }
+
+    const handleResize = () => {
+      if (window.innerWidth > 1024) {
+        setIsMenuOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('pointerdown', handlePointerDown)
+    window.addEventListener('resize', handleResize)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('pointerdown', handlePointerDown)
+      window.removeEventListener('resize', handleResize)
+    }
   }, [isMenuOpen])
 
-  const closeMenu = () => setIsMenuOpen(false)
+  const handleNavSelection = (href) => {
+    setActiveHref(href)
+    setIsMenuOpen(false)
+  }
 
   return (
-    <header className="site-header">
-      <div className="site-header__inner">
-        <a aria-label={`${portfolioOwner.name}, home`} className="site-brand" href="#home" onClick={closeMenu}>
-          <span aria-hidden="true" className="site-brand__monogram">SS</span>
-          <span className="site-brand__name">Sanskar Solapure</span>
+    <header className="site-header" ref={headerRef}>
+      <nav aria-label="Primary navigation" className="navbar">
+        <a
+          className="navbar__brand"
+          href="#home"
+          onClick={() => handleNavSelection('#home')}
+        >
+          <span aria-hidden="true" className="navbar__logo">S</span>
+          <span className="navbar__name">{BRAND_LABEL}</span>
         </a>
 
-        <button
-          aria-controls="primary-navigation"
-          aria-expanded={isMenuOpen}
-          aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="site-header__menu-toggle"
-          onClick={() => setIsMenuOpen((open) => !open)}
-          ref={menuButtonRef}
-          type="button"
-        >
-          {isMenuOpen ? <X aria-hidden="true" size={22} /> : <Menu aria-hidden="true" size={22} />}
-        </button>
+        <ul className="navbar__links">
+          {NAV_LINKS.map((link) => {
+            const isActive = activeHref === link.href
+            return (
+              <li key={link.href}>
+                <a
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`navbar__link${isActive ? ' is-active' : ''}`}
+                  href={link.href}
+                  onClick={() => handleNavSelection(link.href)}
+                >
+                  {link.label}
+                </a>
+              </li>
+            )
+          })}
+        </ul>
 
-        <nav
-          aria-label="Main navigation"
-          className={`site-navigation${isMenuOpen ? ' site-navigation--open' : ''}`}
-          id="primary-navigation"
-        >
-          <a className="site-navigation__link" href="#home" onClick={closeMenu}>Home</a>
-          {sectionLinks.map(([label, href]) => (
-            <a className="site-navigation__link" href={href} key={href} onClick={closeMenu}>
-              {label}
-            </a>
-          ))}
-          <a className="site-navigation__link" href={`mailto:${portfolioOwner.email}`} onClick={closeMenu}>
-            Contact
+        <div className="navbar__actions">
+          <button
+            aria-label={themeLabel}
+            className="navbar__icon-btn"
+            onClick={onToggleTheme}
+            title={themeLabel}
+            type="button"
+          >
+            {isLightTheme ? <Moon aria-hidden="true" size={18} /> : <Sun aria-hidden="true" size={18} />}
+          </button>
+
+          <a
+            className="navbar__btn navbar__btn--resume navbar__desktop-cta"
+            download={RESUME_FILENAME}
+            href={RESUME_URL}
+          >
+            <FileText aria-hidden="true" size={16} />
+            <span>Resume</span>
           </a>
-          <div className="site-navigation__mobile-actions">
-            <SocialLinks className="site-navigation__socials" />
-            <a className="button button--primary" href={`mailto:${portfolioOwner.email}`} onClick={closeMenu}>
-              Contact me
-            </a>
-            <a className="button button--secondary" href={portfolioOwner.resume} onClick={closeMenu} rel="noreferrer" target="_blank">
-              Resume
-            </a>
-          </div>
-        </nav>
 
-        <SocialLinks className="site-header__socials" />
-
-        <div className="site-header__actions">
-          <a className="button button--secondary" href={portfolioOwner.resume} rel="noreferrer" target="_blank">
-            Resume
+          <a
+            className="navbar__btn navbar__btn--cta navbar__desktop-cta"
+            href="#contact"
+            onClick={() => handleNavSelection('#contact')}
+          >
+            Let&apos;s Talk
           </a>
-          <a className="button button--primary" href={`mailto:${portfolioOwner.email}`}>
-            Contact
+
+          <button
+            aria-controls="mobile-nav-menu"
+            aria-expanded={isMenuOpen}
+            aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="navbar__icon-btn navbar__menu-toggle"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            ref={menuButtonRef}
+            type="button"
+          >
+            {isMenuOpen ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
+          </button>
+        </div>
+      </nav>
+
+      <div
+        className={`navbar__mobile-menu${isMenuOpen ? ' is-open' : ''}`}
+        hidden={!isMenuOpen}
+        id="mobile-nav-menu"
+      >
+        <ul className="navbar__mobile-links">
+          {NAV_LINKS.map((link) => {
+            const isActive = activeHref === link.href
+            return (
+              <li key={link.href}>
+                <a
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`navbar__mobile-link${isActive ? ' is-active' : ''}`}
+                  href={link.href}
+                  onClick={() => handleNavSelection(link.href)}
+                >
+                  {link.label}
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+
+        <div className="navbar__mobile-actions">
+          <a
+            className="navbar__btn navbar__btn--resume"
+            download={RESUME_FILENAME}
+            href={RESUME_URL}
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <FileText aria-hidden="true" size={16} />
+            <span>Resume</span>
+          </a>
+
+          <a
+            className="navbar__btn navbar__btn--cta"
+            href="#contact"
+            onClick={() => handleNavSelection('#contact')}
+          >
+            Let&apos;s Talk
           </a>
         </div>
       </div>

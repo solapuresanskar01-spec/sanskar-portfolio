@@ -1,12 +1,29 @@
 const GITHUB_LOGIN = 'solapuresanskar01-spec'
 const GITHUB_GRAPHQL_URL = 'https://api.github.com/graphql'
 const CACHE_CONTROL = 'public, s-maxage=3600, stale-while-revalidate=86400'
+const CONTRIBUTION_LEVELS = new Set([
+  'NONE',
+  'FIRST_QUARTILE',
+  'SECOND_QUARTILE',
+  'THIRD_QUARTILE',
+  'FOURTH_QUARTILE',
+])
 
 const CONTRIBUTIONS_QUERY = `
   query ContributionCalendar($login: String!) {
     user(login: $login) {
-      login
+      publicRepos: repositories(
+        first: 1
+        ownerAffiliations: OWNER
+        privacy: PUBLIC
+      ) {
+        totalCount
+      }
+      followers(first: 1) {
+        totalCount
+      }
       contributionsCollection {
+        totalCommitContributions
         contributionCalendar {
           totalContributions
           weeks {
@@ -26,17 +43,52 @@ const CONTRIBUTIONS_QUERY = `
 function sendJson(response, statusCode, body, cacheControl = 'no-store') {
   response.setHeader('Content-Type', 'application/json; charset=utf-8')
   response.setHeader('Cache-Control', cacheControl)
-  response.status(statusCode).json(body)
+  return response.status(statusCode).json(body)
 }
 
-function hasReadUserScopeError(errors = []) {
-  return errors.some(({ message = '' }) => /read:user/i.test(message))
+function hasRateLimitError(errors = []) {
+  return errors.some(({ message = '' }) => /rate limit|secondary rate/i.test(message))
+}
+
+function hasValidCalendar(calendar) {
+  return (
+    Number.isInteger(calendar?.totalContributions) &&
+    calendar.totalContributions >= 0 &&
+    Array.isArray(calendar.weeks) &&
+    calendar.weeks.every((week) =>
+      Array.isArray(week?.contributionDays) &&
+      week.contributionDays.every((day) =>
+        /^\d{4}-\d{2}-\d{2}$/.test(day.date) &&
+        Number.isInteger(day.weekday) &&
+        day.weekday >= 0 &&
+        day.weekday <= 6 &&
+        Number.isInteger(day.contributionCount) &&
+        day.contributionCount >= 0 &&
+        CONTRIBUTION_LEVELS.has(day.contributionLevel),
+      ),
+    )
+  )
+}
+
+function hasValidMetrics(user) {
+  const contributions = user?.contributionsCollection
+  const calendar = contributions?.contributionCalendar
+
+  return (
+    Number.isInteger(user?.publicRepos?.totalCount) &&
+    user.publicRepos.totalCount >= 0 &&
+    Number.isInteger(user?.followers?.totalCount) &&
+    user.followers.totalCount >= 0 &&
+    Number.isInteger(contributions?.totalCommitContributions) &&
+    contributions.totalCommitContributions >= 0 &&
+    hasValidCalendar(calendar)
+  )
 }
 
 export default async function handler(request, response) {
   if (request.method !== 'GET') {
     response.setHeader('Allow', 'GET')
-    return sendJson(response, 405, { error: 'Method not allowed.' })
+    return sendJson(response, 405, { code: 'method_not_allowed', error: 'Method not allowed.' })
   }
 
   const token = globalThis.process?.env?.GITHUB_TOKEN
@@ -44,7 +96,7 @@ export default async function handler(request, response) {
   if (!token) {
     return sendJson(response, 503, {
       code: 'missing_token',
-      error: 'GitHub contribution data is not configured yet.',
+      error: 'GitHub contribution data is not configured on this server.',
     })
   }
 
@@ -65,60 +117,73 @@ export default async function handler(request, response) {
     })
 
     if (!githubResponse.ok) {
+      if (
+        githubResponse.status === 429 ||
+        (githubResponse.status === 403 && githubResponse.headers.get('x-ratelimit-remaining') === '0')
+      ) {
+        return sendJson(response, 503, {
+          code: 'github_rate_limited',
+          error: 'GitHub is temporarily rate-limiting contribution requests. Try again later.',
+        })
+      }
+
       return sendJson(response, 502, {
         code: 'github_unavailable',
-        error: 'GitHub did not return contribution data. Check the server token and GitHub API availability.',
+        error: 'GitHub did not return contribution data. Check server configuration and try again later.',
       })
     }
 
     const result = await githubResponse.json()
 
     if (result.errors?.length) {
-      if (hasReadUserScopeError(result.errors)) {
-        return sendJson(response, 502, {
-          code: 'missing_read_user_scope',
-          error: 'To include private or internal repository contributions, GITHUB_TOKEN needs the read:user scope. Public contribution data does not require this scope.',
+      if (hasRateLimitError(result.errors)) {
+        return sendJson(response, 503, {
+          code: 'github_rate_limited',
+          error: 'GitHub is temporarily rate-limiting contribution requests. Try again later.',
         })
       }
 
       return sendJson(response, 502, {
         code: 'github_query_failed',
-        error: 'GitHub could not provide contribution data. Check the token access and API rate limits.',
+        error: 'GitHub could not provide contribution data. Check server configuration and try again later.',
       })
     }
 
     const user = result.data?.user
-
     if (!user) {
       return sendJson(response, 404, {
-        code: 'user_not_found',
-        error: 'The GitHub profile could not be found.',
+        code: 'profile_unavailable',
+        error: 'GitHub did not return this public profile.',
       })
     }
 
-    const calendar = user.contributionsCollection?.contributionCalendar
-
-    if (!calendar) {
+    if (!hasValidMetrics(user)) {
       return sendJson(response, 502, {
-        code: 'calendar_unavailable',
-        error: 'GitHub did not return a contribution calendar.',
+        code: 'invalid_contribution_data',
+        error: 'GitHub returned contribution data in an unexpected format.',
       })
     }
 
-    const days = calendar.weeks.flatMap((week, weekIndex) =>
-      week.contributionDays.map((day) => ({
-        date: day.date,
-        weekday: day.weekday,
-        week: weekIndex,
-        contributionCount: day.contributionCount,
-        contributionLevel: day.contributionLevel,
+    const { contributionsCollection } = user
+    const { contributionCalendar } = contributionsCollection
+    const weeks = contributionCalendar.weeks.map(({ contributionDays }) => ({
+      contributionDays: contributionDays.map(({ date, weekday, contributionCount, contributionLevel }) => ({
+        date,
+        weekday,
+        contributionCount,
+        contributionLevel,
       })),
-    )
+    }))
 
     return sendJson(response, 200, {
-      username: user.login,
-      totalContributions: calendar.totalContributions,
-      days,
+      profile: {
+        publicRepos: user.publicRepos.totalCount,
+        followers: user.followers.totalCount,
+      },
+      commits: contributionsCollection.totalCommitContributions,
+      totalContributions: contributionCalendar.totalContributions,
+      weeks,
+      fetchedAt: new Date().toISOString(),
     }, CACHE_CONTROL)
   } catch {
     return sendJson(response, 502, {
