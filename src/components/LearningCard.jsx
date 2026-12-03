@@ -55,7 +55,7 @@ function isProfilePayload(value) {
     (value.streak !== undefined && value.streak !== null && !isNonNegativeInteger(value.streak))
   ) return false
 
-  if (value.contest !== undefined) {
+  if (value.contest !== undefined && value.contest !== null) {
     const contest = value.contest
     if (!contest || typeof contest !== 'object' || Array.isArray(contest)) return false
     if (
@@ -135,6 +135,7 @@ function buildCalendar(submissions) {
   const weekCount = Math.ceil(gridDayCount / 7)
   const countByDate = new Map((submissions ?? []).map(({ date, count }) => [date, count]))
   const monthLabels = []
+  let latestDate = null
   let lastMonth = null
 
   for (let index = 0; index < weekCount * 7; index += 1) {
@@ -151,6 +152,7 @@ function buildCalendar(submissions) {
       isInRange,
     }
     gridDays.push(day)
+    if (isInRange) latestDate = dateString
 
     if (isInRange && date.getUTCDate() === 1 && date.getUTCMonth() !== lastMonth) {
       monthLabels.push({
@@ -165,7 +167,7 @@ function buildCalendar(submissions) {
     gridDays,
     monthLabels,
     weekCount,
-    activeDays: gridDays.filter((day) => day.isInRange && day.count > 0),
+    latestDate,
   }
 }
 
@@ -177,10 +179,9 @@ function SubmissionCalendar({ data }) {
   const [hoveredDate, setHoveredDate] = useState(null)
   const hasCalendar = Array.isArray(data?.submissionCalendar)
   const calendar = buildCalendar(hasCalendar ? data.submissionCalendar : [])
-  const latestDate = calendar.activeDays[calendar.activeDays.length - 1]?.date
-  const activeTabDate = calendar.activeDays.some((day) => day.date === rovingDate)
+  const activeTabDate = calendar.gridDays.some((day) => day.isInRange && day.date === rovingDate)
     ? rovingDate
-    : latestDate
+    : calendar.latestDate
   const visibleDay = hoveredDate ?? focusedDate
 
   useLayoutEffect(() => {
@@ -210,8 +211,8 @@ function SubmissionCalendar({ data }) {
       weekday >= 0 &&
       weekday <= 6
     ) {
-      targetDay = calendar.activeDays.find((day) =>
-        day.weekIndex === weekIndex && day.weekday === weekday
+      targetDay = calendar.gridDays.find((day) =>
+        day.isInRange && day.weekIndex === weekIndex && day.weekday === weekday
       )
       if (targetDay) break
       weekIndex += direction[0]
@@ -228,10 +229,6 @@ function SubmissionCalendar({ data }) {
 
   if (!hasCalendar) {
     return <p className="leetcode-calendar__empty" role="status">Submission calendar unavailable.</p>
-  }
-
-  if (calendar.activeDays.length === 0) {
-    return <p className="leetcode-calendar__empty" role="status">No submissions were returned for this period.</p>
   }
 
   return (
@@ -260,7 +257,7 @@ function SubmissionCalendar({ data }) {
                 {calendar.gridDays
                   .filter((day) => day.weekday === weekday)
                   .map((day) => {
-                    if (!day.isInRange || !day.count) {
+                    if (!day.isInRange) {
                       return (
                         <span
                           aria-hidden="true"
@@ -271,23 +268,27 @@ function SubmissionCalendar({ data }) {
                       )
                     }
 
-                    const countLabel = `${day.count} ${day.count === 1 ? 'submission' : 'submissions'}`
+                    const hasActivity = day.count > 0
+                    const count = day.count ?? 0
+                    const countLabel = `${count} ${count === 1 ? 'submission' : 'submissions'}`
 
                     return (
                       <span
                         aria-label={`${day.date}: ${countLabel}`}
-                        className={`leetcode-calendar__cell leetcode-calendar__cell--level-${getActivityLevel(day.count)}`}
+                        className={hasActivity
+                          ? `leetcode-calendar__cell leetcode-calendar__cell--level-${getActivityLevel(count)}`
+                          : 'leetcode-calendar__cell leetcode-calendar__cell--empty'}
                         key={day.date}
                         onBlur={() => {
                           setFocusedDate((currentDay) => currentDay?.date === day.date ? null : currentDay)
                         }}
                         onFocus={() => {
                           setRovingDate(day.date)
-                          setFocusedDate(day)
+                          setFocusedDate({ ...day, count })
                         }}
                         onKeyDown={(event) => moveCalendarFocus(event, day)}
-                        onMouseEnter={() => setHoveredDate(day)}
-                        onMouseLeave={() => setHoveredDate(null)}
+                        onMouseEnter={hasActivity ? () => setHoveredDate({ ...day, count }) : undefined}
+                        onMouseLeave={hasActivity ? () => setHoveredDate(null) : undefined}
                         ref={(element) => {
                           if (element) cellRefs.current.set(day.date, element)
                           else cellRefs.current.delete(day.date)
@@ -307,7 +308,7 @@ function SubmissionCalendar({ data }) {
       <p aria-live="polite" className="leetcode-calendar__status">
         {visibleDay
           ? `${visibleDay.date}: ${visibleDay.count} ${visibleDay.count === 1 ? 'submission' : 'submissions'}`
-          : 'Focus or hover over an active day to see its count.'}
+          : 'Focus or hover over a day to see its count.'}
       </p>
       <figcaption className="leetcode-calendar__caption">
         Activity levels use daily counts: 1, 2 to 3, 4 to 6, and 7 or more submissions.
@@ -390,6 +391,13 @@ function SolvedPanel({ solved }) {
 
 function ContestPanel({ contest }) {
   const globalRanking = contest?.globalRanking
+  const contestDataExists = contest && [
+    contest.rating,
+    contest.attended,
+    contest.globalRanking,
+    contest.topPercentage,
+  ].some((value) => value !== null && value !== undefined)
+
   return (
     <section aria-labelledby="leetcode-contest-title" className="leetcode-panel">
       <h3 className="leetcode-panel__title" id="leetcode-contest-title">Contest</h3>
@@ -400,7 +408,13 @@ function ContestPanel({ contest }) {
         </div>
         <div className="leetcode-metrics__item">
           <dt>Global Ranking</dt>
-          <dd>{globalRanking === null ? 'Not ranked yet' : displayCount(globalRanking)}</dd>
+          <dd>
+            {!contestDataExists
+              ? '—'
+              : globalRanking === null
+                ? 'Not ranked yet'
+                : displayCount(globalRanking)}
+          </dd>
         </div>
         <div className="leetcode-metrics__item">
           <dt>Attended</dt>
@@ -445,7 +459,7 @@ function SubmissionsPanel({ data }) {
         <div className="leetcode-submissions__stats">
           <p>Total active days: <strong>{displayCount(data?.totalActiveDays)}</strong></p>
           {data?.streak !== undefined && (
-            <p>Current streak: <strong>{data.streak === null
+            <p>Streak: <strong>{data.streak === null
               ? '—'
               : `${displayCount(data.streak)} ${data.streak === 1 ? 'day' : 'days'}`}</strong></p>
           )}

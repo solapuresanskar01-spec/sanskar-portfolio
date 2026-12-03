@@ -415,19 +415,23 @@
 }
 
 .leetcode-calendar__cell {
-  background: #555555;
+  background: #292929;
+}
+
+.leetcode-calendar__cell--level-1 {
+  background: #3d7cad;
 }
 
 .leetcode-calendar__cell--level-2 {
-  background: #747474;
+  background: #438cc3;
 }
 
 .leetcode-calendar__cell--level-3 {
-  background: #969696;
+  background: #4c9ad1;
 }
 
 .leetcode-calendar__cell--level-4 {
-  background: #c0c0c0;
+  background: #8cc8f0;
 }
 
 .leetcode-calendar__blank {
