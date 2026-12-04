@@ -140,6 +140,10 @@
   grid-column: 1 / -1;
 }
 
+.leetcode-panel--contest {
+  align-self: start;
+}
+
 .leetcode-panel__title {
   margin-bottom: 16px;
   color: #f5f5f5;
@@ -181,6 +185,21 @@
   font-size: clamp(1rem, 2vw, 1.28rem);
   font-weight: 800;
   line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.leetcode-contest__latest {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 12px 0 0;
+  color: #b3b3b3;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.leetcode-contest__latest span {
   overflow-wrap: anywhere;
 }
 

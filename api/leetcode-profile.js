@@ -26,12 +26,19 @@ const PROFILE_QUERY = `
       difficulty
       count
     }
-    userContestRanking(username: $username) {
-      attendedContestsCount
+  }
+`
+
+const CONTEST_HISTORY_QUERY = `
+  query {
+    userContestRankingHistory(username: "${LEETCODE_USERNAME}") {
+      attended
       rating
-      globalRanking
-      totalParticipants
-      topPercentage
+      ranking
+      contest {
+        title
+        startTime
+      }
     }
   }
 `
@@ -138,25 +145,58 @@ function normalizeSolved(user, allQuestionsCount) {
   return solved
 }
 
-function normalizeContest(ranking) {
-  if (ranking === undefined) return undefined
-  if (ranking === null) {
-    return {
-      rating: null,
-      attended: null,
-      globalRanking: null,
-      topPercentage: null,
+function normalizeContestHistory(history) {
+  if (!Array.isArray(history)) throw new Error('Invalid contest history')
+
+  const attendedContests = []
+  for (const entry of history) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry) ||
+      typeof entry.attended !== 'boolean') {
+      throw new Error('Invalid contest history')
     }
+    if (!entry.attended) continue
+
+    const contest = entry.contest
+    if (!contest || typeof contest !== 'object' || Array.isArray(contest) ||
+      typeof contest.title !== 'string' ||
+      typeof contest.startTime !== 'number' ||
+      !Number.isFinite(contest.startTime) ||
+      contest.startTime < 0) {
+      throw new Error('Invalid contest history')
+    }
+
+    const startedAt = new Date(contest.startTime * 1000)
+    if (Number.isNaN(startedAt.getTime())) throw new Error('Invalid contest date')
+
+    attendedContests.push({
+      rating: optionalNumber(entry.rating),
+      ranking: optionalInteger(entry.ranking),
+      title: contest.title,
+      startTime: contest.startTime,
+      startedAt: startedAt.toISOString(),
+    })
   }
 
-  const contest = {}
-  if ('rating' in ranking) contest.rating = optionalNumber(ranking.rating)
-  if ('attendedContestsCount' in ranking) {
-    contest.attended = optionalInteger(ranking.attendedContestsCount)
+  const latestContest = attendedContests.reduce((latest, contest) =>
+    !latest || contest.startTime > latest.startTime ? contest : latest
+  , null)
+
+  return {
+    rating: latestContest?.rating === null || latestContest === null
+      ? null
+      : Math.round(latestContest.rating),
+    attended: attendedContests.length,
+    globalRanking: null,
+    topPercentage: null,
+    ...(latestContest && latestContest.title.trim()
+      ? {
+          latestContest: {
+            title: latestContest.title,
+            startedAt: latestContest.startedAt,
+          },
+        }
+      : {}),
   }
-  if ('globalRanking' in ranking) contest.globalRanking = optionalInteger(ranking.globalRanking)
-  if ('topPercentage' in ranking) contest.topPercentage = optionalNumber(ranking.topPercentage)
-  return contest
 }
 
 function normalizeBadges(badges) {
@@ -173,7 +213,7 @@ function normalizeBadges(badges) {
   }
 }
 
-function normalizeProfile(result) {
+function normalizeProfile(result, contest) {
   const user = result?.data?.matchedUser
   if (!user) return null
 
@@ -198,8 +238,7 @@ function normalizeProfile(result) {
     if (calendar.streak !== undefined) output.streak = optionalInteger(calendar.streak)
   }
 
-  const contest = normalizeContest(result.data.userContestRanking)
-  if (contest !== undefined) output.contest = contest
+  output.contest = contest
 
   const badges = normalizeBadges(user.badges)
   if (badges) output.badges = badges
@@ -208,17 +247,20 @@ function normalizeProfile(result) {
   return output
 }
 
-export default async function handler(request, response) {
-  if (request.method !== 'GET') {
-    response.setHeader('Allow', 'GET')
-    return sendJson(response, 405, { code: 'method_not_allowed', error: 'Method not allowed.' })
-  }
+function upstreamError(code) {
+  const error = new Error(code)
+  error.code = code
+  return error
+}
 
+async function fetchGraphql(query) {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 8000)
+  let upstreamResponse
+  let responseText
 
   try {
-    const upstreamResponse = await fetch(LEETCODE_GRAPHQL_URL, {
+    upstreamResponse = await fetch(LEETCODE_GRAPHQL_URL, {
       method: 'POST',
       headers: {
         Accept: 'application/json',
@@ -226,63 +268,69 @@ export default async function handler(request, response) {
         Referer: 'https://leetcode.com',
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
       },
-      body: JSON.stringify({
-        query: PROFILE_QUERY,
-        variables: { username: LEETCODE_USERNAME },
-      }),
+      body: JSON.stringify({ query, variables: { username: LEETCODE_USERNAME } }),
       signal: controller.signal,
     })
-    const responseText = await upstreamResponse.text()
+    responseText = await upstreamResponse.text()
+  } catch {
+    throw upstreamError(controller.signal.aborted ? 'timeout' : 'unavailable')
+  } finally {
+    clearTimeout(timeout)
+  }
 
-    if (isChallenge(upstreamResponse, responseText)) {
+  if (isChallenge(upstreamResponse, responseText)) throw upstreamError('blocked')
+  if (!upstreamResponse.ok) throw upstreamError('unavailable')
+
+  let result
+  try {
+    result = JSON.parse(responseText)
+  } catch {
+    throw upstreamError('unavailable')
+  }
+
+  if (!result || typeof result !== 'object' || Array.isArray(result)) {
+    throw upstreamError('unavailable')
+  }
+  if (Array.isArray(result.errors) && result.errors.length > 0) {
+    throw upstreamError('query_failed')
+  }
+
+  return result
+}
+
+export default async function handler(request, response) {
+  if (request.method !== 'GET') {
+    response.setHeader('Allow', 'GET')
+    return sendJson(response, 405, { code: 'method_not_allowed', error: 'Method not allowed.' })
+  }
+
+  const contestPromise = fetchGraphql(CONTEST_HISTORY_QUERY)
+    .then((result) => normalizeContestHistory(result?.data?.userContestRankingHistory))
+    .catch(() => null)
+
+  try {
+    const [result, contest] = await Promise.all([
+      fetchGraphql(PROFILE_QUERY),
+      contestPromise,
+    ])
+    const profile = normalizeProfile(result, contest)
+    if (!profile) {
+      return sendJson(response, 404, {
+        code: 'profile_unavailable',
+        error: 'Public LeetCode profile data is unavailable.',
+      })
+    }
+
+    return sendJson(response, 200, profile, CACHE_CONTROL)
+  } catch (error) {
+    if (error?.code === 'blocked') {
       return sendJson(response, 502, {
         code: 'upstream_blocked',
         error: 'LeetCode data is temporarily unavailable.',
       })
     }
 
-    if (!upstreamResponse.ok) {
-      return sendJson(response, 502, {
-        code: 'upstream_unavailable',
-        error: 'LeetCode data is temporarily unavailable.',
-      })
-    }
-
-    let result
-    try {
-      result = JSON.parse(responseText)
-    } catch {
-      return sendJson(response, 502, {
-        code: 'upstream_unavailable',
-        error: 'LeetCode data is temporarily unavailable.',
-      })
-    }
-
-    if (Array.isArray(result.errors) && result.errors.length > 0) {
-      return sendJson(response, 502, {
-        code: 'upstream_query_failed',
-        error: 'LeetCode data is temporarily unavailable.',
-      })
-    }
-
-    try {
-      const profile = normalizeProfile(result)
-      if (!profile) {
-        return sendJson(response, 404, {
-          code: 'profile_unavailable',
-          error: 'Public LeetCode profile data is unavailable.',
-        })
-      }
-
-      return sendJson(response, 200, profile, CACHE_CONTROL)
-    } catch {
-      return sendJson(response, 502, {
-        code: 'invalid_upstream_data',
-        error: 'LeetCode data is temporarily unavailable.',
-      })
-    }
-  } catch {
-    if (controller.signal.aborted) {
+    if (error?.code === 'timeout') {
       return sendJson(response, 504, {
         code: 'upstream_timeout',
         error: 'LeetCode data is taking too long to respond.',
@@ -290,10 +338,8 @@ export default async function handler(request, response) {
     }
 
     return sendJson(response, 502, {
-      code: 'upstream_unavailable',
+      code: error?.code === 'query_failed' ? 'upstream_query_failed' : 'upstream_unavailable',
       error: 'LeetCode data is temporarily unavailable.',
     })
-  } finally {
-    clearTimeout(timeout)
   }
 }

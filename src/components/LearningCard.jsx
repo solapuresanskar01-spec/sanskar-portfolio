@@ -25,6 +25,10 @@ function isValidContestValue(value, integerOnly = false) {
   )
 }
 
+function isValidContestDate(value) {
+  return typeof value === 'string' && !Number.isNaN(new Date(value).getTime())
+}
+
 function isProfilePayload(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   if (typeof value.fetchedAt !== 'string' || Number.isNaN(new Date(value.fetchedAt).getTime())) return false
@@ -64,6 +68,14 @@ function isProfilePayload(value) {
       (contest.globalRanking !== undefined && !isValidContestValue(contest.globalRanking, true)) ||
       (contest.topPercentage !== undefined && !isValidContestValue(contest.topPercentage))
     ) return false
+    if (contest.latestContest !== undefined && contest.latestContest !== null && (
+      !contest.latestContest ||
+      typeof contest.latestContest !== 'object' ||
+      Array.isArray(contest.latestContest) ||
+      typeof contest.latestContest.title !== 'string' ||
+      !contest.latestContest.title.trim() ||
+      !isValidContestDate(contest.latestContest.startedAt)
+    )) return false
   }
 
   if (value.badges !== undefined && (
@@ -115,6 +127,16 @@ function displayRating(value) {
   return typeof value === 'number' && Number.isFinite(value)
     ? value.toLocaleString(undefined, { maximumFractionDigits: 2 })
     : '—'
+}
+
+function formatContestDate(value) {
+  if (!isValidContestDate(value)) return null
+  return new Date(value).toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
 }
 
 function getActivityLevel(count) {
@@ -390,16 +412,14 @@ function SolvedPanel({ solved }) {
 }
 
 function ContestPanel({ contest }) {
-  const globalRanking = contest?.globalRanking
-  const contestDataExists = contest && [
-    contest.rating,
-    contest.attended,
-    contest.globalRanking,
-    contest.topPercentage,
-  ].some((value) => value !== null && value !== undefined)
+  const latestContest = contest?.latestContest
+  const latestContestDate = formatContestDate(latestContest?.startedAt)
+  const hasLatestContest = typeof latestContest?.title === 'string' &&
+    latestContest.title.trim() &&
+    latestContestDate
 
   return (
-    <section aria-labelledby="leetcode-contest-title" className="leetcode-panel">
+    <section aria-labelledby="leetcode-contest-title" className="leetcode-panel leetcode-panel--contest">
       <h3 className="leetcode-panel__title" id="leetcode-contest-title">Contest</h3>
       <dl className="leetcode-metrics">
         <div className="leetcode-metrics__item">
@@ -407,20 +427,20 @@ function ContestPanel({ contest }) {
           <dd>{displayRating(contest?.rating)}</dd>
         </div>
         <div className="leetcode-metrics__item">
-          <dt>Global Ranking</dt>
-          <dd>
-            {!contestDataExists
-              ? '—'
-              : globalRanking === null
-                ? 'Not ranked yet'
-                : displayCount(globalRanking)}
-          </dd>
-        </div>
-        <div className="leetcode-metrics__item">
           <dt>Attended</dt>
           <dd>{displayCount(contest?.attended)}</dd>
         </div>
+        <div className="leetcode-metrics__item">
+          <dt>Global Ranking</dt>
+          <dd>—</dd>
+        </div>
       </dl>
+      {hasLatestContest && (
+        <p className="leetcode-contest__latest">
+          <span>{latestContest.title}</span>
+          <time dateTime={latestContest.startedAt}>{latestContestDate}</time>
+        </p>
+      )}
     </section>
   )
 }
