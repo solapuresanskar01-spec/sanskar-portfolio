@@ -3,7 +3,7 @@ import '../styles/overview.css'
 
 function SkillsCard() {
   return (
-    <section aria-labelledby="skills-card-title" className="overview-card skills-card">
+    <section aria-labelledby="skills-card-title" className="overview-card skills-card" id="skills">
       <header className="overview-card__header">
         <p className="overview-card__eyebrow">STACK</p>
         <h2 className="overview-card__title" id="skills-card-title">Skills &amp; tooling</h2>

@@ -4,6 +4,7 @@ import GitHubContributions from './components/GitHubContributions.jsx';
 import LearningCard from './components/LearningCard.jsx';
 import SkillsCard from './components/SkillsCard.jsx';
 import Hero from './sections/Hero.jsx';
+import Projects from './sections/Projects.jsx';
 
 function App() {
   const [theme, setTheme] = useState(
@@ -24,6 +25,7 @@ function App() {
       <Navbar theme={theme} onToggleTheme={toggleTheme} />
       <main className="page-main">
         <Hero />
+        <Projects />
         <div className="portfolio-overview">
           <div className="portfolio-cards">
             <GitHubContributions />

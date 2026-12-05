@@ -2,9 +2,11 @@
   height: auto;
   padding: clamp(18px, 2.4vw, 28px);
   overflow: hidden;
-  border-color: #363636;
-  background: #111111;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: #000000;
   color: #f5f5f5;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
 }
 
 .leetcode-card__header {
@@ -50,7 +52,7 @@
   justify-content: center;
   gap: 9px;
   padding: 8px 13px;
-  border: 1px solid #5b5b5b;
+  border: 1px solid #777777;
   border-radius: 11px;
   background: #1b1b1b;
   color: #f5f5f5;

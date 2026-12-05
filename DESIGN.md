@@ -86,7 +86,11 @@ Navbar above; footer below. *Conditional on verified information being available
 
 ### Implemented overview layout
 
-The current page places the Hero first, followed by a two-row overview: GitHub Contributions and Skills sit side by side in the first row; the full-width Learning DSA dashboard sits in the second row. The overview cards stack below 900px. Learning DSA uses a charcoal surface in both themes with gray inset panels for Contest, Problems solved, Badges, and Submissions. Its profile action is a direct LeetCode link; dashboard metrics remain visible without hover.
+The current page places the Hero first, followed by a two-row overview: GitHub Contributions and Skills sit side by side in the first row; the full-width Learning DSA dashboard sits in the second row. The overview cards stack below 900px. Learning DSA uses the same `#000000` outer-card background in both themes as GitHub Contributions, with its `1px solid var(--border)` edge, `22px` radius, and `0 12px 30px rgba(0, 0, 0, 0.14)` shadow. Its gray inset panels for Contest, Problems solved, Badges, and Submissions remain unchanged. The profile action is a direct LeetCode link; dashboard metrics remain visible without hover.
+
+### Projects section
+
+The Projects section follows the overview. Its verified content and destinations live in `src/data/projects.js` with the fields `badge`, `title`, `description`, `stack`, `repoUrl`, `liveUrl`, `image`, and `imageAlt`. Smart Campus is featured with its image beside its details at 900px and wider, and above its details below 900px. The two CampusCode cards form an equal-height two-column row from 700px, then stack below 700px. Keep all project text grounded only in supplied, verified facts: do not infer features, outcomes, metrics, team size, or working authentication.
 
 ### Section placement and purpose
 
@@ -100,7 +104,7 @@ The current page places the Hero first, followed by a two-row overview: GitHub C
 8. **Open source:** A card for verified public contributions or maintainership, with direct repository links. The current repository lists personal projects but does not establish external open-source contributions. Hide this card until there are verified contribution details; do not equate a personal GitHub project with outside contributions.
 9. **Education:** B.E. / Computer Science Engineering at AISSMS Institute of Information Technology, Pune; expected graduation 2029. Use the degree wording supplied by Sanskar and keep the date clearly marked as expected.
 10. **Experience:** Include only verified roles, organization names, dates, and responsibilities supplied by Sanskar. No employment history is currently verified. Omit the section/card until accurate content is available; do not imply that no experience exists.
-11. **Projects:** Give Smart Campus the featured card and strongest project treatment. Preserve the three other currently documented projects as secondary cards: CampusCode - ReBuild '26 Round 2, CampusCode Dashboard Recreation: ReBuild '26 (Round 1), and YouTube Landing Page. Keep their existing verified descriptions and repository URLs from `src/data/tiles.js`; do not add outcomes, screenshots, or features that are not present in those repositories. The existing `public/assets/smart-campus.png` may be used for Smart Campus only.
+11. **Projects:** Feature Smart Campus first, followed by CampusCode, ReBuild '26 Round 1 and CampusCode, ReBuild '26 Round 2. Source their text, stack, image alt text, and destinations from the verified entries in `src/data/projects.js`; do not add unverified features, outcomes, metrics, or claims.
 12. **Contact:** A clear email-focused CTA using `mailto:solapuresanskar01@gmail.com`, with supplied GitHub, LinkedIn, and LeetCode destinations as secondary actions. Do not publish the phone number from the resume and do not introduce a form without a backend and a defined privacy/handling policy.
 13. **Footer:** Name, compact section links, and verified profile destinations. A copyright year may be generated from the current date at runtime. Do not add generic claims or unsupported badges.
 
@@ -119,7 +123,7 @@ Keep the project section the main content showcase after the hero/GitHub overvie
 - LeetCode: `https://leetcode.com/u/sanskarsolapure/`.
 - Do not display the phone number contained in the resume anywhere on the page, metadata, or analytics.
 - External links should open in a new tab only where useful and use `rel="noopener noreferrer"`.
-- Keep project details and links sourced from `src/data/tiles.js` until data is deliberately reorganized. Do not add project claims from memory.
+- Keep project details and links sourced from `src/data/projects.js`. Do not add project claims beyond verified facts supplied for each project.
 
 ### Resume asset discrepancy
 
@@ -155,7 +159,7 @@ Use content-first CSS Grid and Flexbox. Prevent page-level horizontal scrolling 
 - Use 20–24px gutters and consistent outer padding.
 - Hero: 8 columns; GitHub stats and conditional current-build card: 4-column right rail.
 - Contribution graph: 8 columns; skills: 4 columns.
-- Projects: 12-column section. Smart Campus spans about 7–8 columns; secondary verified projects occupy the remaining columns in balanced cards.
+- Projects: 12-column section. Feature the Smart Campus image-and-details card first, followed by two balanced CampusCode cards.
 - About, Education, and conditional Open Source cards can each use 4 columns. Experience occupies a balanced span only when content exists.
 - Contact can span the full grid as a distinct CTA band.
 
@@ -164,7 +168,7 @@ Use content-first CSS Grid and Flexbox. Prevent page-level horizontal scrolling 
 - Use an 8-column grid with 16–20px gaps and reduced outer padding.
 - Hero and stats may use a 5/3 split when both cards remain readable; otherwise stack them.
 - Contribution graph spans all columns; skills may sit beside a compact stats/current-build card only if their content remains readable.
-- Keep Smart Campus first and visually featured. Secondary projects may use two columns; stack when each card would become too narrow.
+- Keep Smart Campus first and visually featured. Put the CampusCode cards in two columns when each is at least 700px wide; stack them below that breakpoint.
 - Reflow About, Education, Open Source, and Experience to two columns, then one where needed.
 
 ### Mobile: below 640px

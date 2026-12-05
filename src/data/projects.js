@@ -1,0 +1,32 @@
+export const PROJECTS = [
+  {
+    badge: 'Individual project',
+    title: 'Smart Campus',
+    description: 'A two-dashboard campus issue tracker. Students report campus issues such as furniture and appliance problems. Administrators search and filter reports, assign someone to each issue, and mark reports as resolved.',
+    stack: ['React', 'JavaScript', 'Vite', 'CSS', 'Supabase', 'PostgreSQL'],
+    repoUrl: 'https://github.com/solapuresanskar01-spec/smart-campus',
+    liveUrl: 'https://smart-campus-alpha-five.vercel.app',
+    image: '/assets/projects/smart-campus-admin.webp',
+    imageAlt: 'Smart Campus admin dashboard showing report totals, search and filter controls, and issue cards',
+  },
+  {
+    badge: 'Hackathon',
+    title: "CampusCode, ReBuild '26 Round 1",
+    description: 'Recreated the CampusCode landing page, login page, registration page and student dashboard.',
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/solapuresanskar01-spec/campuscode-rebuild',
+    liveUrl: 'https://campuscode-rebuild-virid.vercel.app',
+    image: '/assets/projects/campuscode-round1.webp',
+    imageAlt: 'CampusCode landing page hero with the headline Build Compete Ship',
+  },
+  {
+    badge: 'Hackathon',
+    title: "CampusCode, ReBuild '26 Round 2",
+    description: "An original front-end recreation and redesign of CampusCode for ReBuild '26 Round 2.",
+    stack: ['HTML', 'CSS', 'JavaScript'],
+    repoUrl: 'https://github.com/solapuresanskar01-spec/campuscode-rebuild26-round2',
+    liveUrl: 'https://campuscode-rebuild26-round2.vercel.app',
+    image: '/assets/projects/campuscode-round2.webp',
+    imageAlt: 'CampusCode sign-in page with a welcome headline and a demo security code check',
+  },
+]
