@@ -243,16 +243,28 @@
   object-position: center top;
   border-radius: 5px;
   box-shadow:
-    0 12px 35px rgba(45, 112, 155, 0.30),
-    0 4px 14px rgba(94, 160, 205, 0.22);
+    0 18px 40px rgba(25, 55, 109, 0.45),
+    0 6px 14px rgba(25, 55, 109, 0.30);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .profile-image:hover {
   transform: translateY(-2px);
   box-shadow:
-    0 16px 38px rgba(45, 112, 155, 0.36),
-    0 6px 18px rgba(94, 160, 205, 0.28);
+    0 22px 46px rgba(25, 55, 109, 0.52),
+    0 8px 18px rgba(25, 55, 109, 0.36);
+}
+
+[data-theme="dark"] .profile-image {
+  box-shadow:
+    0 18px 45px rgba(45, 112, 155, 0.55),
+    0 0 0 1px rgba(126, 194, 228, 0.32);
+}
+
+[data-theme="dark"] .profile-image:hover {
+  box-shadow:
+    0 22px 50px rgba(45, 112, 155, 0.62),
+    0 0 0 1px rgba(126, 194, 228, 0.48);
 }
 
 @keyframes heroFadeUp {

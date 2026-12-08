@@ -134,16 +134,12 @@
   padding: clamp(14px, 1.8vw, 20px);
   border: 1px solid #363636;
   border-radius: 15px;
-  background: #202020;
+  background: #282828;
   color: #f5f5f5;
 }
 
 .leetcode-panel--submissions {
   grid-column: 1 / -1;
-}
-
-.leetcode-panel--contest {
-  align-self: start;
 }
 
 .leetcode-panel__title {
@@ -154,26 +150,7 @@
   line-height: 1.3;
 }
 
-.leetcode-metrics {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.leetcode-metrics__item,
-.leetcode-badges > div {
-  min-width: 0;
-  min-height: 84px;
-  padding: 13px;
-  border: 1px solid #393939;
-  border-radius: 11px;
-  background: #292929;
-}
-
-.leetcode-metrics__item dt,
 .leetcode-badges dt {
-  margin-bottom: 9px;
   color: #b3b3b3;
   font-size: 0.75rem;
   font-weight: 650;
@@ -181,44 +158,51 @@
   overflow-wrap: anywhere;
 }
 
-.leetcode-metrics__item dd,
 .leetcode-badges dd {
   color: #f5f5f5;
-  font-size: clamp(1rem, 2vw, 1.28rem);
   font-weight: 800;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
-.leetcode-contest__latest {
+.leetcode-badges {
   display: flex;
   min-width: 0;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin: 12px 0 0;
-  color: #b3b3b3;
-  font-size: 0.78rem;
-  line-height: 1.45;
+  flex-direction: column;
+  gap: 18px;
 }
 
-.leetcode-contest__latest span {
-  overflow-wrap: anywhere;
+.leetcode-badges__count {
+  margin-top: 5px;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-variant-numeric: tabular-nums;
 }
 
-.leetcode-badges {
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.leetcode-solved__layout {
   display: grid;
   min-width: 0;
-  grid-template-columns: minmax(84px, 0.7fr) minmax(0, 1.3fr);
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(118px, 0.8fr);
+  align-items: center;
+  gap: clamp(8px, 1.8vw, 18px);
 }
 
 .leetcode-solved__summary {
   display: flex;
   min-width: 0;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(18px, 4vw, 38px);
-  margin: 2px 0 17px;
+  gap: 8px;
 }
 
 .leetcode-solved__ring {
@@ -243,7 +227,7 @@
 }
 
 .leetcode-solved__track {
-  stroke: #414141;
+  stroke: #353535;
 }
 
 .leetcode-solved__arc {
@@ -257,46 +241,63 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 3px;
   color: #b3b3b3;
   font-size: 0.68rem;
   line-height: 1.35;
   text-align: center;
 }
 
-.leetcode-solved__ring-center strong {
+.leetcode-solved__count {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.leetcode-solved__count strong {
   color: #f5f5f5;
-  font-size: 1.1rem;
+  font-size: clamp(1.3rem, 2.5vw, 1.7rem);
   font-variant-numeric: tabular-nums;
 }
 
-.leetcode-solved__summary-text {
-  display: grid;
-  gap: 7px;
+.leetcode-solved__count span {
   color: #b3b3b3;
-  font-size: 0.82rem;
-  line-height: 1.4;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.leetcode-solved__summary-text strong {
+.leetcode-solved__ring-center > span {
   color: #f5f5f5;
-  font-size: 1.1rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.leetcode-solved__attempting {
+  color: #b3b3b3;
+  font-size: 0.76rem;
   font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .leetcode-solved__tiles {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
 }
 
 .leetcode-solved__tile {
-  display: grid;
+  display: flex;
   min-width: 0;
-  gap: 6px;
-  padding: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
   border: 1px solid #393939;
   border-radius: 10px;
-  background: #292929;
+  background: #353535;
 }
 
 .leetcode-solved__label {
@@ -305,27 +306,23 @@
 }
 
 .leetcode-solved__label--easy {
-  color: #42d6bd;
+  color: #1cbaba;
 }
 
 .leetcode-solved__label--medium {
-  color: #ffc36b;
+  color: #ffb700;
 }
 
 .leetcode-solved__label--hard {
-  color: #ff8378;
+  color: #ff7777;
 }
 
 .leetcode-solved__tile strong {
   color: #f5f5f5;
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-}
-
-.leetcode-solved__color-name {
-  color: #b3b3b3;
-  font-size: 0.68rem;
+  text-align: right;
 }
 
 .leetcode-submissions__header {
@@ -374,25 +371,43 @@
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  padding: 4px 3px 10px;
-  scrollbar-color: #8a8a8a #292929;
+  padding: 4px 3px 11px;
+  scrollbar-color: var(--accent) #0b0b0b;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
 
 .leetcode-calendar__scroll::-webkit-scrollbar {
-  height: 9px;
+  height: 10px;
 }
 
 .leetcode-calendar__scroll::-webkit-scrollbar-track {
   border-radius: 8px;
-  background: #292929;
+  background: #0b0b0b;
 }
 
 .leetcode-calendar__scroll::-webkit-scrollbar-thumb {
-  border: 1px solid #292929;
+  border: 1px solid #0b0b0b;
   border-radius: 8px;
-  background: #8a8a8a;
+  background: var(--accent);
+}
+
+.leetcode-calendar__scroll::-webkit-scrollbar-button:single-button:horizontal:decrement,
+.leetcode-calendar__scroll::-webkit-scrollbar-button:single-button:horizontal:increment {
+  width: 12px;
+  height: 10px;
+  background-color: var(--accent);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 7px;
+}
+
+.leetcode-calendar__scroll::-webkit-scrollbar-button:single-button:horizontal:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M5.5 1L2.5 4l3 3' fill='none' stroke='%230b0b0b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+
+.leetcode-calendar__scroll::-webkit-scrollbar-button:single-button:horizontal:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M2.5 1l3 3-3 3' fill='none' stroke='%230b0b0b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E");
 }
 
 .leetcode-calendar__content {
@@ -509,7 +524,7 @@
   padding: 18px;
   border: 1px solid #363636;
   border-radius: 15px;
-  background: #202020;
+  background: #282828;
 }
 
 .leetcode-dashboard-skeleton__panel--wide {
@@ -566,29 +581,13 @@
 }
 
 @media (max-width: 380px) {
-  .leetcode-metrics {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .leetcode-metrics__item {
-    min-height: 70px;
-  }
-
-  .leetcode-solved__summary {
-    justify-content: flex-start;
-    gap: 14px;
-  }
-
   .leetcode-solved__ring {
-    width: 104px;
-    height: 104px;
-  }
-
-  .leetcode-solved__tiles {
-    gap: 5px;
+    width: 98px;
+    height: 98px;
   }
 
   .leetcode-solved__tile {
+    gap: 5px;
     padding: 8px 6px;
   }
 }

@@ -29,15 +29,12 @@ const PROFILE_QUERY = `
   }
 `
 
-const CONTEST_HISTORY_QUERY = `
+const ATTEMPTING_QUERY = `
   query {
-    userContestRankingHistory(username: "${LEETCODE_USERNAME}") {
-      attended
-      rating
-      ranking
-      contest {
-        title
-        startTime
+    userProfileUserQuestionProgressV2(userSlug: "${LEETCODE_USERNAME}") {
+      numFailedQuestions {
+        count
+        difficulty
       }
     }
   }
@@ -56,14 +53,6 @@ function isNonNegativeInteger(value) {
 function optionalInteger(value) {
   if (value === null || value === undefined) return null
   if (!isNonNegativeInteger(value)) throw new Error('Invalid numeric data')
-  return value
-}
-
-function optionalNumber(value) {
-  if (value === null || value === undefined) return null
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
-    throw new Error('Invalid numeric data')
-  }
   return value
 }
 
@@ -145,58 +134,18 @@ function normalizeSolved(user, allQuestionsCount) {
   return solved
 }
 
-function normalizeContestHistory(history) {
-  if (!Array.isArray(history)) throw new Error('Invalid contest history')
+function normalizeAttempting(result) {
+  const counts = result?.data?.userProfileUserQuestionProgressV2?.numFailedQuestions
+  if (!Array.isArray(counts)) return null
 
-  const attendedContests = []
-  for (const entry of history) {
-    if (!entry || typeof entry !== 'object' || Array.isArray(entry) ||
-      typeof entry.attended !== 'boolean') {
-      throw new Error('Invalid contest history')
-    }
-    if (!entry.attended) continue
+  const total = counts.reduce((sum, item) => {
+    if (!isNonNegativeInteger(item?.count)) throw new Error('Invalid attempting data')
+    const nextTotal = sum + item.count
+    if (!isNonNegativeInteger(nextTotal)) throw new Error('Invalid attempting data')
+    return nextTotal
+  }, 0)
 
-    const contest = entry.contest
-    if (!contest || typeof contest !== 'object' || Array.isArray(contest) ||
-      typeof contest.title !== 'string' ||
-      typeof contest.startTime !== 'number' ||
-      !Number.isFinite(contest.startTime) ||
-      contest.startTime < 0) {
-      throw new Error('Invalid contest history')
-    }
-
-    const startedAt = new Date(contest.startTime * 1000)
-    if (Number.isNaN(startedAt.getTime())) throw new Error('Invalid contest date')
-
-    attendedContests.push({
-      rating: optionalNumber(entry.rating),
-      ranking: optionalInteger(entry.ranking),
-      title: contest.title,
-      startTime: contest.startTime,
-      startedAt: startedAt.toISOString(),
-    })
-  }
-
-  const latestContest = attendedContests.reduce((latest, contest) =>
-    !latest || contest.startTime > latest.startTime ? contest : latest
-  , null)
-
-  return {
-    rating: latestContest?.rating === null || latestContest === null
-      ? null
-      : Math.round(latestContest.rating),
-    attended: attendedContests.length,
-    globalRanking: null,
-    topPercentage: null,
-    ...(latestContest && latestContest.title.trim()
-      ? {
-          latestContest: {
-            title: latestContest.title,
-            startedAt: latestContest.startedAt,
-          },
-        }
-      : {}),
-  }
+  return total
 }
 
 function normalizeBadges(badges) {
@@ -213,7 +162,7 @@ function normalizeBadges(badges) {
   }
 }
 
-function normalizeProfile(result, contest) {
+function normalizeProfile(result, attempting) {
   const user = result?.data?.matchedUser
   if (!user) return null
 
@@ -238,7 +187,7 @@ function normalizeProfile(result, contest) {
     if (calendar.streak !== undefined) output.streak = optionalInteger(calendar.streak)
   }
 
-  output.contest = contest
+  output.attempting = attempting
 
   const badges = normalizeBadges(user.badges)
   if (badges) output.badges = badges
@@ -304,16 +253,16 @@ export default async function handler(request, response) {
     return sendJson(response, 405, { code: 'method_not_allowed', error: 'Method not allowed.' })
   }
 
-  const contestPromise = fetchGraphql(CONTEST_HISTORY_QUERY)
-    .then((result) => normalizeContestHistory(result?.data?.userContestRankingHistory))
+  const attemptingPromise = fetchGraphql(ATTEMPTING_QUERY)
+    .then(normalizeAttempting)
     .catch(() => null)
 
   try {
-    const [result, contest] = await Promise.all([
+    const [result, attempting] = await Promise.all([
       fetchGraphql(PROFILE_QUERY),
-      contestPromise,
+      attemptingPromise,
     ])
-    const profile = normalizeProfile(result, contest)
+    const profile = normalizeProfile(result, attempting)
     if (!profile) {
       return sendJson(response, 404, {
         code: 'profile_unavailable',

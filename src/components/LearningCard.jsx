@@ -16,19 +16,6 @@ function isValidDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
 }
 
-function isValidContestValue(value, integerOnly = false) {
-  return value === null || (
-    typeof value === 'number' &&
-    Number.isFinite(value) &&
-    value >= 0 &&
-    (!integerOnly || Number.isSafeInteger(value))
-  )
-}
-
-function isValidContestDate(value) {
-  return typeof value === 'string' && !Number.isNaN(new Date(value).getTime())
-}
-
 function isProfilePayload(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   if (typeof value.fetchedAt !== 'string' || Number.isNaN(new Date(value.fetchedAt).getTime())) return false
@@ -54,29 +41,11 @@ function isProfilePayload(value) {
   )) return false
 
   if (
+    (value.attempting !== undefined && value.attempting !== null && !isNonNegativeInteger(value.attempting)) ||
     (value.submissionsPastYear !== undefined && !isNonNegativeInteger(value.submissionsPastYear)) ||
     (value.totalActiveDays !== undefined && value.totalActiveDays !== null && !isNonNegativeInteger(value.totalActiveDays)) ||
     (value.streak !== undefined && value.streak !== null && !isNonNegativeInteger(value.streak))
   ) return false
-
-  if (value.contest !== undefined && value.contest !== null) {
-    const contest = value.contest
-    if (!contest || typeof contest !== 'object' || Array.isArray(contest)) return false
-    if (
-      (contest.rating !== undefined && !isValidContestValue(contest.rating)) ||
-      (contest.attended !== undefined && !isValidContestValue(contest.attended, true)) ||
-      (contest.globalRanking !== undefined && !isValidContestValue(contest.globalRanking, true)) ||
-      (contest.topPercentage !== undefined && !isValidContestValue(contest.topPercentage))
-    ) return false
-    if (contest.latestContest !== undefined && contest.latestContest !== null && (
-      !contest.latestContest ||
-      typeof contest.latestContest !== 'object' ||
-      Array.isArray(contest.latestContest) ||
-      typeof contest.latestContest.title !== 'string' ||
-      !contest.latestContest.title.trim() ||
-      !isValidContestDate(contest.latestContest.startedAt)
-    )) return false
-  }
 
   if (value.badges !== undefined && (
     !value.badges ||
@@ -121,22 +90,6 @@ function formatSavedDate(fetchedAt) {
 
 function displayCount(value) {
   return isNonNegativeInteger(value) ? value.toLocaleString() : '—'
-}
-
-function displayRating(value) {
-  return typeof value === 'number' && Number.isFinite(value)
-    ? value.toLocaleString(undefined, { maximumFractionDigits: 2 })
-    : '—'
-}
-
-function formatContestDate(value) {
-  if (!isValidContestDate(value)) return null
-  return new Date(value).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  })
 }
 
 function getActivityLevel(count) {
@@ -344,7 +297,7 @@ function SubmissionCalendar({ data }) {
   )
 }
 
-function SolvedPanel({ solved }) {
+function SolvedPanel({ solved, attempting }) {
   const metrics = DIFFICULTIES.map((difficulty) => solved?.[difficulty])
   const hasAllMetrics = metrics.every((metric) => metric !== undefined)
   const totalSolved = hasAllMetrics
@@ -353,94 +306,90 @@ function SolvedPanel({ solved }) {
   const totalQuestions = hasAllMetrics
     ? metrics.reduce((total, metric) => total + metric.total, 0)
     : null
-  const ringColors = ['#42d6bd', '#ffc36b', '#ff8378']
+  const ringColors = ['#1CBABA', '#FFB700', '#F63737']
+  const trackColors = ['#264545', '#533D24', '#512B2B']
+  const segmentLength = 30
+  const difficultyLabels = ['Easy', 'Med.', 'Hard']
 
   return (
     <section aria-labelledby="leetcode-solved-title" className="leetcode-panel leetcode-panel--solved">
-      <h3 className="leetcode-panel__title" id="leetcode-solved-title">Problems solved</h3>
-      <div className="leetcode-solved__summary">
-        <div aria-hidden="true" className="leetcode-solved__ring">
-          <svg className="leetcode-solved__svg" viewBox="0 0 100 100">
-            <circle className="leetcode-solved__track" cx="50" cy="50" r="40" pathLength="100" />
-            {metrics.map((metric, index) => {
-              if (!metric) return null
-              const progress = metric.total > 0
-                ? (100 / 3) * Math.min(metric.solved / metric.total, 1)
-                : 0
-              return (
-                <circle
-                  className="leetcode-solved__arc"
-                  cx="50"
-                  cy="50"
-                  key={DIFFICULTIES[index]}
-                  pathLength="100"
-                  r="40"
-                  stroke={ringColors[index]}
-                  strokeDasharray={`${progress} 100`}
-                  strokeDashoffset={-(100 / 3) * index}
-                />
-              )
-            })}
-          </svg>
-          <div className="leetcode-solved__ring-center">
-            <strong>{hasAllMetrics ? displayCount(totalSolved) : '—'}</strong>
-            <span>solved / {hasAllMetrics ? displayCount(totalQuestions) : '—'}</span>
-          </div>
-        </div>
-        <p className="leetcode-solved__summary-text">
-          <span>Easy, Medium, and Hard</span>
-          <strong>{hasAllMetrics ? `${displayCount(totalSolved)} / ${displayCount(totalQuestions)}` : '— / —'}</strong>
-        </p>
-      </div>
-      <div className="leetcode-solved__tiles">
-        {DIFFICULTIES.map((difficulty, index) => {
-          const metric = solved?.[difficulty]
-          const label = difficulty[0].toUpperCase() + difficulty.slice(1)
-          return (
-            <div className="leetcode-solved__tile" key={difficulty}>
-              <span className={`leetcode-solved__label leetcode-solved__label--${difficulty}`}>
-                {label}
-              </span>
-              <strong>{metric ? `${displayCount(metric.solved)} / ${displayCount(metric.total)}` : '— / —'}</strong>
-              <span className="leetcode-solved__color-name">{['Teal', 'Amber', 'Red'][index]} arc</span>
+      <h3 className="visually-hidden" id="leetcode-solved-title">Problems solved</h3>
+      <div className="leetcode-solved__layout">
+        <div className="leetcode-solved__summary">
+          <div aria-hidden="true" className="leetcode-solved__ring">
+            <svg className="leetcode-solved__svg" viewBox="0 0 100 100">
+              {metrics.map((metric, index) => {
+                const offset = -(100 / 3) * index
+                const ratio = metric && metric.total > 0
+                  ? Math.min(metric.solved / metric.total, 1)
+                  : 0
+                const progress = segmentLength * ratio
+                const endpoint = (index * 120) + (progress / 100) * 360
+                const radians = (endpoint * Math.PI) / 180
+                return (
+                  <g key={DIFFICULTIES[index]}>
+                    <circle
+                      className="leetcode-solved__track"
+                      cx="50"
+                      cy="50"
+                      pathLength="100"
+                      r="40"
+                      stroke={trackColors[index]}
+                      strokeDasharray={`${segmentLength} 100`}
+                      strokeDashoffset={offset}
+                    />
+                    {metric && (
+                      <>
+                        <circle
+                          className="leetcode-solved__arc"
+                          cx="50"
+                          cy="50"
+                          pathLength="100"
+                          r="40"
+                          stroke={ringColors[index]}
+                          strokeDasharray={`${progress} 100`}
+                          strokeDashoffset={offset}
+                        />
+                        {ratio > 0 && (
+                          <circle
+                            cx={50 + 40 * Math.cos(radians)}
+                            cy={50 + 40 * Math.sin(radians)}
+                            fill={ringColors[index]}
+                            r="2.6"
+                          />
+                        )}
+                      </>
+                    )}
+                  </g>
+                )
+              })}
+            </svg>
+            <div className="leetcode-solved__ring-center">
+              <p className="leetcode-solved__count">
+                <strong>{hasAllMetrics ? displayCount(totalSolved) : '—'}</strong>
+                <span>/ {hasAllMetrics ? displayCount(totalQuestions) : '—'}</span>
+              </p>
+              <span>Solved</span>
             </div>
-          )
-        })}
+          </div>
+          {isNonNegativeInteger(attempting) && (
+            <p className="leetcode-solved__attempting">{displayCount(attempting)} Attempting</p>
+          )}
+        </div>
+        <div className="leetcode-solved__tiles">
+          {DIFFICULTIES.map((difficulty, index) => {
+            const metric = solved?.[difficulty]
+            return (
+              <div className="leetcode-solved__tile" key={difficulty}>
+                <span className={`leetcode-solved__label leetcode-solved__label--${difficulty}`}>
+                  {difficultyLabels[index]}
+                </span>
+                <strong>{metric ? `${displayCount(metric.solved)} / ${displayCount(metric.total)}` : '— / —'}</strong>
+              </div>
+            )
+          })}
+        </div>
       </div>
-    </section>
-  )
-}
-
-function ContestPanel({ contest }) {
-  const latestContest = contest?.latestContest
-  const latestContestDate = formatContestDate(latestContest?.startedAt)
-  const hasLatestContest = typeof latestContest?.title === 'string' &&
-    latestContest.title.trim() &&
-    latestContestDate
-
-  return (
-    <section aria-labelledby="leetcode-contest-title" className="leetcode-panel leetcode-panel--contest">
-      <h3 className="leetcode-panel__title" id="leetcode-contest-title">Contest</h3>
-      <dl className="leetcode-metrics">
-        <div className="leetcode-metrics__item">
-          <dt>Contest Rating</dt>
-          <dd>{displayRating(contest?.rating)}</dd>
-        </div>
-        <div className="leetcode-metrics__item">
-          <dt>Attended</dt>
-          <dd>{displayCount(contest?.attended)}</dd>
-        </div>
-        <div className="leetcode-metrics__item">
-          <dt>Global Ranking</dt>
-          <dd>—</dd>
-        </div>
-      </dl>
-      {hasLatestContest && (
-        <p className="leetcode-contest__latest">
-          <span>{latestContest.title}</span>
-          <time dateTime={latestContest.startedAt}>{latestContestDate}</time>
-        </p>
-      )}
     </section>
   )
 }
@@ -452,10 +401,10 @@ function BadgesPanel({ badges }) {
       <dl className="leetcode-badges">
         <div>
           <dt>Badge count</dt>
-          <dd>{displayCount(badges?.count)}</dd>
+          <dd className="leetcode-badges__count">{displayCount(badges?.count)}</dd>
         </div>
         <div>
-          <dt>Most recent</dt>
+          <dt>Most Recent Badge</dt>
           <dd>{badges?.mostRecentName || '—'}</dd>
         </div>
       </dl>
@@ -466,8 +415,8 @@ function BadgesPanel({ badges }) {
 function SubmissionsPanel({ data }) {
   const total = data?.submissionsPastYear
   const totalLabel = isNonNegativeInteger(total)
-    ? `${displayCount(total)} ${total === 1 ? 'submission' : 'submissions'} in the past year`
-    : '— submissions in the past year'
+    ? `${displayCount(total)} submissions in the past one year`
+    : '— submissions in the past one year'
 
   return (
     <section aria-labelledby="leetcode-submissions-title" className="leetcode-panel leetcode-panel--submissions">
@@ -478,11 +427,7 @@ function SubmissionsPanel({ data }) {
         </div>
         <div className="leetcode-submissions__stats">
           <p>Total active days: <strong>{displayCount(data?.totalActiveDays)}</strong></p>
-          {data?.streak !== undefined && (
-            <p>Streak: <strong>{data.streak === null
-              ? '—'
-              : `${displayCount(data.streak)} ${data.streak === 1 ? 'day' : 'days'}`}</strong></p>
-          )}
+          <p>All-time max streak: <strong>{displayCount(data?.streak)}</strong></p>
         </div>
       </div>
       <SubmissionCalendar data={data} />
@@ -493,8 +438,8 @@ function SubmissionsPanel({ data }) {
 function DashboardSkeleton() {
   return (
     <div aria-hidden="true" className="leetcode-dashboard-skeleton">
-      {Array.from({ length: 4 }, (_, index) => (
-        <div className={index === 3 ? 'leetcode-dashboard-skeleton__panel leetcode-dashboard-skeleton__panel--wide' : 'leetcode-dashboard-skeleton__panel'} key={index}>
+      {Array.from({ length: 3 }, (_, index) => (
+        <div className={index === 2 ? 'leetcode-dashboard-skeleton__panel leetcode-dashboard-skeleton__panel--wide' : 'leetcode-dashboard-skeleton__panel'} key={index}>
           <span />
           <span />
           <span />
@@ -607,8 +552,7 @@ function LearningCard() {
 
       {data && (
         <div className="leetcode-dashboard">
-          <ContestPanel contest={data.contest} />
-          <SolvedPanel solved={data.solved} />
+          <SolvedPanel attempting={data.attempting} solved={data.solved} />
           <BadgesPanel badges={data.badges} />
           <SubmissionsPanel data={data} />
         </div>
