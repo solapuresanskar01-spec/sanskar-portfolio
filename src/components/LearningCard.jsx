@@ -288,9 +288,12 @@ function SubmissionCalendar({ data }) {
       <figcaption className="leetcode-calendar__caption">
         Activity levels use daily counts: 1, 2 to 3, 4 to 6, and 7 or more submissions.
         <span className="leetcode-calendar__legend" aria-hidden="true">
+          <span className="leetcode-calendar__legend-label">Less</span>
+          <span className="leetcode-calendar__cell leetcode-calendar__cell--empty" />
           {[1, 2, 3, 4].map((level) => (
             <span className={`leetcode-calendar__cell leetcode-calendar__cell--level-${level}`} key={level} />
           ))}
+          <span className="leetcode-calendar__legend-label">More</span>
         </span>
       </figcaption>
     </figure>

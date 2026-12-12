@@ -5,6 +5,11 @@ import LearningCard from './components/LearningCard.jsx';
 import SkillsCard from './components/SkillsCard.jsx';
 import Hero from './sections/Hero.jsx';
 import Projects from './sections/Projects.jsx';
+import About from './sections/About.jsx';
+import Education from './sections/Education.jsx';
+import Contact from './sections/Contact.jsx';
+import Footer from './sections/Footer.jsx';
+import './styles/sections.css';
 
 function App() {
   const [theme, setTheme] = useState(
@@ -35,7 +40,11 @@ function App() {
             <LearningCard />
           </div>
         </div>
+        <About />
+        <Education />
+        <Contact />
       </main>
+      <Footer />
     </>
   );
 }

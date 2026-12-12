@@ -451,7 +451,7 @@
 }
 
 .leetcode-calendar__cell {
-  background: #292929;
+  background: #414141;
 }
 
 .leetcode-calendar__cell--level-1 {
@@ -498,12 +498,23 @@
 .leetcode-calendar__legend {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  white-space: nowrap;
 }
 
 .leetcode-calendar__legend .leetcode-calendar__cell {
   width: 12px;
   height: 12px;
+}
+
+.leetcode-calendar__legend-label {
+  color: #b3b3b3;
+  font-size: 0.68rem;
+  line-height: 1;
+}
+
+.leetcode-calendar__cell--empty {
+  background: #414141;
 }
 
 .leetcode-calendar__empty {

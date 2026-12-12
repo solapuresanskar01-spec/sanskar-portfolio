@@ -42,10 +42,25 @@ function Navbar({ theme, onToggleTheme }) {
     }
 
     const visibility = new Map()
+    const handleScroll = () => {
+      const isAtPageBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      if (isAtPageBottom) {
+        setActiveHref(sections[sections.length - 1].href)
+      }
+    }
+
     const observer = new window.IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         visibility.set(entry.target, entry.isIntersecting)
       })
+
+      const isAtPageBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      if (isAtPageBottom) {
+        setActiveHref(sections[sections.length - 1].href)
+        return
+      }
 
       const activeSection = sections
         .filter(({ element }) => visibility.get(element))
@@ -64,7 +79,12 @@ function Navbar({ theme, onToggleTheme }) {
     })
 
     sections.forEach(({ element }) => observer.observe(element))
-    return () => observer.disconnect()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll()
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', handleScroll)
+    }
   }, [])
 
   useEffect(() => {
