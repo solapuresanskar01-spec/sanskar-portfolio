@@ -387,7 +387,6 @@ function GitHubContributions() {
       <a
         aria-label="View GitHub profile (opens in a new tab)"
         className="github-card__action"
-        data-cursor-light="green"
         href={`https://github.com/${GITHUB_LOGIN}`}
         rel="noopener noreferrer"
         target="_blank"

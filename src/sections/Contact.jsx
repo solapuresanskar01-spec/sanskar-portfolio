@@ -32,7 +32,6 @@ function Contact() {
             <a
               aria-label={`${profile.label} (opens in a new tab)`}
               className="contact-section__link"
-              data-cursor-light={profile.label === 'GitHub' ? 'green' : undefined}
               href={profile.href}
               key={profile.label}
               rel="noopener noreferrer"
