@@ -254,17 +254,6 @@
   border-color: #0047AB;
 }
 
-.contact-section__link--github,
-.contact-section__link--github:hover {
-  border-color: #238636;
-  background: #238636;
-  color: #ffffff;
-}
-
-.contact-section__link--github:hover {
-  border-color: #0047AB;
-}
-
 .contact-section__link:focus-visible,
 .site-footer a:focus-visible {
   outline: 3px solid #0047AB;
@@ -285,11 +274,8 @@
   overflow-wrap: anywhere;
 }
 
-.contact-section__icon--github {
-  padding: 2px;
-  border-radius: 4px;
-  background: #ffffff;
-  filter: none;
+[data-theme="dark"] .contact-section__icon--github {
+  filter: invert(1);
 }
 
 [data-theme="dark"] .contact-section__link:focus-visible,

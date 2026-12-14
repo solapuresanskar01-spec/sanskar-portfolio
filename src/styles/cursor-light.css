@@ -1,0 +1,119 @@
+[data-cursor-light="green"] {
+  --cursor-fill: #238636;
+  --cursor-text: #ffffff;
+  --cursor-glow: rgba(35, 134, 54, 0.55);
+  --cursor-shadow-color: rgba(17, 24, 32, 0.38);
+}
+
+[data-cursor-light="orange"] {
+  --cursor-fill: #f28c28;
+  --cursor-text: #111820;
+  --cursor-glow: rgba(242, 140, 40, 0.5);
+  --cursor-shadow-color: rgba(17, 24, 32, 0.38);
+}
+
+[data-theme="dark"] [data-cursor-light],
+.github-card [data-cursor-light] {
+  --cursor-shadow-color: var(--cursor-glow);
+}
+
+[data-cursor-light] {
+  --mx: 50%;
+  --my: 50%;
+  --sx: 0px;
+  --sy: 0px;
+  --blur: 12px;
+  position: relative;
+  isolation: isolate;
+}
+
+[data-cursor-light]::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--cursor-fill);
+  clip-path: circle(0 at var(--mx) var(--my));
+  content: "";
+  pointer-events: none;
+}
+
+[data-cursor-light] > * {
+  position: relative;
+  z-index: 1;
+}
+
+[data-cursor-light]:focus-visible {
+  --sx: 0px !important;
+  --sy: 8px !important;
+  --blur: 12px !important;
+  color: var(--cursor-text);
+  box-shadow:
+    var(--sx) var(--sy) var(--blur) var(--cursor-shadow-color),
+    0 1px 2px rgba(17, 24, 32, 0.25);
+}
+
+[data-cursor-light]:focus-visible::before {
+  clip-path: circle(150% at 50% 50%);
+}
+
+[data-cursor-light="green"]:is(:hover, :focus-visible) .project-card__github-icon,
+[data-cursor-light="green"]:is(:hover, :focus-visible) .contact-section__icon--github {
+  filter: invert(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-cursor-light] {
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      color 250ms ease-out,
+      box-shadow 90ms linear;
+  }
+
+  [data-cursor-light]:is(:hover, :focus-visible) {
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      color 350ms ease-out,
+      box-shadow 90ms linear;
+  }
+
+  [data-cursor-light]::before {
+    transition: clip-path 250ms ease-out;
+  }
+
+  [data-cursor-light]:hover {
+    color: var(--cursor-text);
+    box-shadow:
+      var(--sx) var(--sy) var(--blur) var(--cursor-shadow-color),
+      0 1px 2px rgba(17, 24, 32, 0.25);
+  }
+
+  [data-cursor-light]:hover::before {
+    clip-path: circle(150% at var(--mx) var(--my));
+    transition-duration: 350ms;
+  }
+
+  [data-cursor-light]:focus-visible::before {
+    transition: clip-path 350ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cursor-light],
+  [data-cursor-light]::before {
+    transition: none !important;
+  }
+
+  [data-cursor-light]:hover {
+    color: var(--cursor-text);
+    box-shadow:
+      0 8px 12px var(--cursor-shadow-color),
+      0 1px 2px rgba(17, 24, 32, 0.25);
+  }
+
+  [data-cursor-light]:hover::before {
+    clip-path: circle(150% at 50% 50%);
+  }
+}

@@ -31,7 +31,8 @@ function ProjectCard({ project, featured = false }) {
         <div className="project-card__actions">
           <a
             aria-label={`GitHub repository for ${project.title} (opens in a new tab)`}
-            className="project-card__action project-card__action--github"
+            className="project-card__action"
+            data-cursor-light="green"
             href={project.repoUrl}
             rel="noopener noreferrer"
             target="_blank"
@@ -41,7 +42,8 @@ function ProjectCard({ project, featured = false }) {
           </a>
           <a
             aria-label={`Live demo for ${project.title} (opens in a new tab)`}
-            className="project-card__action project-card__action--demo"
+            className="project-card__action"
+            data-cursor-light="orange"
             href={project.liveUrl}
             rel="noopener noreferrer"
             target="_blank"

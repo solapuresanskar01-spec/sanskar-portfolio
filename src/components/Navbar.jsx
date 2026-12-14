@@ -176,11 +176,12 @@ function Navbar({ theme, onToggleTheme }) {
           </a>
 
           <a
+            aria-label="Tea Talk - contact me"
             className="navbar__btn navbar__btn--cta navbar__desktop-cta"
             href="#contact"
             onClick={() => handleNavSelection('#contact')}
           >
-            Let&apos;s Talk
+            Tea Talk
           </a>
 
           <button
@@ -232,11 +233,12 @@ function Navbar({ theme, onToggleTheme }) {
           </a>
 
           <a
+            aria-label="Tea Talk - contact me"
             className="navbar__btn navbar__btn--cta"
             href="#contact"
             onClick={() => handleNavSelection('#contact')}
           >
-            Let&apos;s Talk
+            Tea Talk
           </a>
         </div>
       </div>

@@ -31,7 +31,8 @@ function Contact() {
           {CONTACT.profiles.map((profile) => (
             <a
               aria-label={`${profile.label} (opens in a new tab)`}
-              className={`contact-section__link${profile.label === 'GitHub' ? ' contact-section__link--github' : ''}`}
+              className="contact-section__link"
+              data-cursor-light={profile.label === 'GitHub' ? 'green' : undefined}
               href={profile.href}
               key={profile.label}
               rel="noopener noreferrer"

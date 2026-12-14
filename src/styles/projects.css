@@ -172,28 +172,6 @@
   border-color: #0047ab;
 }
 
-.project-card__action--github {
-  border-color: #238636;
-  background: #238636;
-  color: #ffffff;
-}
-
-.project-card__action--github:hover {
-  border-color: #0047ab;
-  background: #238636;
-}
-
-.project-card__action--demo {
-  border-color: #f28c28;
-  background: #f28c28;
-  color: #111820;
-}
-
-.project-card__action--demo:hover {
-  border-color: #0047ab;
-  background: #f28c28;
-}
-
 .project-card__action:focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 3px;
@@ -203,11 +181,11 @@
   width: 18px;
   height: 18px;
   flex: 0 0 18px;
-  padding: 2px;
-  border-radius: 4px;
-  background: #ffffff;
   object-fit: contain;
-  filter: none;
+}
+
+[data-theme="dark"] .project-card__github-icon {
+  filter: invert(1);
 }
 
 .project-card:not(.project-card--featured) {
