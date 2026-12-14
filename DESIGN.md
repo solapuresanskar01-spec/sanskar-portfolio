@@ -33,6 +33,8 @@ Define the palette once in `src/styles/global.css`. Components and section style
 | `--accent-hover` | `#DF7818` | `#FFAD58` | Action hover |
 | `--nav-bg` | `rgba(255, 255, 255, 0.92)` | `rgba(0, 0, 0, 0.92)` | Navigation surface |
 
+GitHub green `#238636` is reserved for GitHub destination buttons in both themes and sits outside the main palette tokens. It does not apply to the hero social pills or contribution graph.
+
 The dark primary and muted text colors have at least 7.30:1 contrast against the darkest card surfaces, and black CTA text has at least 9.66:1 contrast against the orange action color. These exceed WCAG AA's 4.5:1 normal-text threshold. Provide at least 3:1 contrast for control boundaries and focus indicators needed to identify an interactive element; decorative card separators may remain subtle. Keep the cobalt hover border and theme-specific blue profile-image shadows as intentional accents.
 
 ### GitHub graph colors
@@ -152,6 +154,8 @@ The 365 calendar dates are laid out in UTC from Sunday to Saturday; dates with n
 ### About, Education, Contact, and Footer
 
 After the existing overview row, the page presents About, Education, Contact, and then the footer. The section copy and profile facts are sourced from `src/data/profile.js` and contain only verified facts supplied for this portfolio; do not infer or invent additional content. Each section uses the shared theme-aware card surface, border, and radius tokens. The education card reuses the hero graduation-cap icon. Contact provides only the supplied email, LinkedIn, and GitHub links; it does not collect form data. The footer contains only the current-year copyright and a Back to top link.
+
+The About section keeps its existing eyebrow, heading, and two paragraphs. At 900px and wider, the introduction and static “Ask me about” tags occupy the left 40% and a theme-aware “At a glance” card occupies the right 60%; below 900px they stack in that order. The card rows are an ordered `ABOUT_GLANCE` array in `src/data/profile.js` and reuse the Education data for the education summary. Render a row only when its value is a non-empty string; an empty Career objective value stays hidden. Topics are plain, non-interactive tags sourced from `ABOUT_TOPICS`. In-page “View” links retain a 44px minimum target and their destinations use the existing sticky-navbar scroll offsets.
 
 `api/leetcode-profile.js` accepts GET only, times out each upstream request after about eight seconds, rejects GraphQL errors even when returned with HTTP 200, validates normalized numeric fields, and emits a separate generic blocked response for challenge pages. It caches successful public results with `s-maxage=3600` and `stale-while-revalidate=86400`: one-hour freshness limits upstream traffic, while the one-day stale window lets an edge cache serve the last successful response during refresh. Errors are not cached as successful data. The browser may keep a validated last-successful response in local storage and identifies it with its saved date; missing fields display as unavailable rather than as zero. Legacy saved payloads may contain ignored contest data. Vite development does not run either Vercel function, so live API behavior must be checked after deployment or through a compatible local function runtime.
 

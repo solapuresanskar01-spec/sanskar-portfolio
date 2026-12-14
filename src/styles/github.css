@@ -296,10 +296,10 @@
   gap: 9px;
   margin-top: auto;
   padding: 0 14px;
-  border: 1px solid #5f5f5f;
+  border: 1px solid #238636;
   border-radius: 12px;
-  background: #111111;
-  color: #f5f5f5;
+  background: #238636;
+  color: #ffffff;
   font-size: 0.88rem;
   font-weight: 700;
   text-align: center;
@@ -308,7 +308,7 @@
 
 .github-card__action:hover {
   border-color: #0047ab;
-  background: #181818;
+  background: #238636;
 }
 
 .black-card__icon {
@@ -318,8 +318,11 @@
   object-fit: contain;
 }
 
-.github-card .black-card__icon {
-  filter: invert(1);
+.github-card__action .black-card__icon {
+  padding: 2px;
+  border-radius: 4px;
+  background: #ffffff;
+  filter: none;
 }
 
 @keyframes githubCardPulse {
