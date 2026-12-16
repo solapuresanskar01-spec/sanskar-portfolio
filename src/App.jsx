@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Navbar from './components/Navbar.jsx';
 import GitHubContributions from './components/GitHubContributions.jsx';
 import LearningCard from './components/LearningCard.jsx';
+import GfgCodingScoreCard from './components/GfgCodingScoreCard.jsx';
 import SkillsCard from './components/SkillsCard.jsx';
 import Hero from './sections/Hero.jsx';
 import Projects from './sections/Projects.jsx';
@@ -38,6 +39,7 @@ function App() {
           </div>
           <div className="portfolio-learning">
             <LearningCard />
+            <GfgCodingScoreCard />
           </div>
         </div>
         <About />

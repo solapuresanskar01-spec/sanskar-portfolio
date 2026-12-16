@@ -1,5 +1,6 @@
 .overview-card.leetcode-card {
-  height: auto;
+  height: 100%;
+  min-width: 0;
   padding: clamp(18px, 2.4vw, 28px);
   overflow: hidden;
   border: 1px solid var(--border);
@@ -564,6 +565,18 @@
 }
 
 @media (max-width: 899.5px) {
+  .leetcode-dashboard,
+  .leetcode-dashboard-skeleton {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .leetcode-panel--submissions,
+  .leetcode-dashboard-skeleton__panel--wide {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 1100px) and (max-width: 1199.5px) {
   .leetcode-dashboard,
   .leetcode-dashboard-skeleton {
     grid-template-columns: minmax(0, 1fr);

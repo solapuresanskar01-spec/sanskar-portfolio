@@ -88,7 +88,7 @@ Navbar above; footer below. *Conditional on verified information being available
 
 ### Implemented overview layout
 
-The current page places the Hero first, followed by a two-row overview: GitHub Contributions and Skills sit side by side in the first row; the full-width Learning DSA dashboard sits in the second row. The overview cards stack below 900px. Learning DSA uses the same `#000000` outer-card background in both themes as GitHub Contributions, with its `1px solid var(--border)` edge, `22px` radius, and `0 12px 30px rgba(0, 0, 0, 0.14)` shadow. Its solved and badge panels use `#282828`; difficulty tiles use `#353535`. The first dashboard row places solved progress and badges side by side at 900px and wider, followed by full-width submissions and the calendar. The profile action is a direct LeetCode link; dashboard metrics remain visible without hover. The Skills card remains equal in height to the GitHub card and uses a fixed `#19376D` background in both themes, light text, a bright orange eyebrow, and translucent light chips.
+The current page places the Hero first, followed by an overview: GitHub Contributions and Skills sit side by side in the first row; the second row pairs Learning DSA with the GeeksforGeeks Coding Score card at 1100px and wider, with LeetCode about two-thirds and GeeksforGeeks one-third. The cards have equal height and stack below 1100px, with GeeksforGeeks below LeetCode. GitHub Contributions and Skills stack below 900px. Learning DSA and Coding Score use the same `#000000` outer-card background in both themes as GitHub Contributions, with a `1px solid var(--border)` edge, `22px` radius, and `0 12px 30px rgba(0, 0, 0, 0.14)` shadow. Their inset panels use `#282828` and tiles use `#353535`. The LeetCode dashboard places solved progress and badges side by side when the narrower row has room; they stack between 1100px and 1199px, followed by full-width submissions and its calendar. The profile action is a direct LeetCode link; dashboard metrics remain visible without hover. The Skills card remains equal in height to the GitHub card and uses a fixed `#19376D` background in both themes, light text, a bright orange eyebrow, and translucent light chips.
 
 ### Projects section
 
@@ -151,6 +151,12 @@ The charcoal dashboard remains black in both themes. Its first row contains the 
 
 The 365 calendar dates are laid out in UTC from Sunday to Saturday; dates with no returned submission use neutral `#414141` cells on the `#282828` panel and are not activity data. This empty fill has at least 1.4:1 contrast against the panel and remains visibly distinct from blue level 1. Active days use four blue display levels derived from daily submission counts: 1 (`#3D7CAD`), 2–3 (`#438CC3`), 4–6 (`#4C9AD1`), and 7 or more (`#8CC8F0`). Level 1 retains at least 3:1 contrast against the calendar panel. These levels are an interface scale, not values returned by LeetCode. The 14px cells use 4px gaps and 4px corners. The calendar scrolls horizontally only when its content exceeds its container, with the same thin orange scrollbar, arrow buttons, and Firefox fallback as GitHub. Native overflow supports touch swipes and Shift+wheel without remapping a plain vertical wheel. On load it positions the newest week at the end; arrow-key movement keeps one tab stop and scrolls the focused cell into view with `inline: "nearest"`. The legend orders the empty swatch before the four active blue levels, bounded by “Less” and “More”.
 
+### GeeksforGeeks Coding Score
+
+The Coding Score card uses public, unauthenticated data from the unofficial `practiceapi.geeksforgeeks.org/api/v1/user/problems/submissions/` endpoint through `api/gfg-profile.js`. This is not a supported public API; its response schema or availability may change, and requests may be blocked. Never send a cookie, token, or login. The all-difficulties request supplies counts for School, Basic, Easy, Medium, and Hard by counting entries under each difficulty key; a key absent from a successful response is treated as zero. The yearwise request (`getYearwiseUserSubmissions`) supplies a date-to-count map for the current and previous UTC calendar years; the function merges these maps and returns only dates in the last 365 UTC days. The UI displays only aggregate counts and daily submissions, never problem names, slugs, or languages. Institute rank, articles, streaks, POTDs, and Activity Score are not returned or shown.
+
+The card uses a segmented difficulty donut and text legend, plus a 365-day UTC submissions calendar with blue levels for 1, 2–3, 4–6, and 7 or more submissions. The calendar is horizontally scrollable, starts at the newest week, and supports one-tab-stop arrow-key navigation. Its panels degrade independently and may use a validated local saved copy. Responses are cached with `s-maxage=3600` and `stale-while-revalidate=86400`; local Vite development does not execute this Vercel function, so the card shows its unavailable state without a compatible function runtime.
+
 ### About, Education, Contact, and Footer
 
 After the existing overview row, the page presents About, Education, Contact, and then the footer. The section copy and profile facts are sourced from `src/data/profile.js` and contain only verified facts supplied for this portfolio; do not infer or invent additional content. Each section uses the shared theme-aware card surface, border, and radius tokens. The education card reuses the hero graduation-cap icon. Contact provides only the supplied email, LinkedIn, and GitHub links; it does not collect form data. The footer contains only the current-year copyright and a Back to top link.
@@ -167,6 +173,7 @@ Use content-first CSS Grid and Flexbox. Prevent page-level horizontal scrolling 
 
 - Center a 12-column grid in a max-width container (about 1440px).
 - Use 20–24px gutters and consistent outer padding.
+- At 1100px and wider, place Learning DSA and GeeksforGeeks Coding Score in one row with a 2:1 column ratio and equal height; below 1100px, stack Coding Score beneath Learning DSA.
 - Hero: 8 columns; GitHub stats and conditional current-build card: 4-column right rail.
 - Contribution graph: 8 columns; skills: 4 columns.
 - Projects: 12-column section. Feature the Smart Campus image-and-details card first, followed by two balanced CampusCode cards.
@@ -176,6 +183,7 @@ Use content-first CSS Grid and Flexbox. Prevent page-level horizontal scrolling 
 ### Tablet: 640–1199px
 
 - Use an 8-column grid with 16–20px gaps and reduced outer padding.
+- Keep Learning DSA and Coding Score side by side from 1100px through 1199px; stack them below 1100px.
 - Hero and stats may use a 5/3 split when both cards remain readable; otherwise stack them.
 - Contribution graph spans all columns; skills may sit beside a compact stats/current-build card only if their content remains readable.
 - Keep Smart Campus first and visually featured. Put the CampusCode cards in two columns when each is at least 700px wide; stack them below that breakpoint.
@@ -184,6 +192,7 @@ Use content-first CSS Grid and Flexbox. Prevent page-level horizontal scrolling 
 ### Mobile: below 640px
 
 - Use a single-column layout with 12–16px gaps and 16–20px page padding.
+- Keep Learning DSA and Coding Score in a single-column stack, with Coding Score directly below Learning DSA.
 - Order content: Navbar, Hero, GitHub stats, contribution graph, Skills, conditional Currently Building, Projects (Smart Campus first), About, Education, conditional Open Source, conditional Experience, Contact, Footer.
 - Keep all project cards full width and tall enough for their title, summary, and action. Stack rather than squeeze.
 - Crop the profile image to a square or portrait frame without stretching; use the monogram fallback if no portrait was supplied.
