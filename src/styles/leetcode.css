@@ -687,6 +687,12 @@
   }
 }
 
+@media (min-width: 1200px) {
+  .leetcode-card__header {
+    min-height: 89px;
+  }
+}
+
 @media (max-width: 380px) {
   .leetcode-solved__ring {
     width: 98px;

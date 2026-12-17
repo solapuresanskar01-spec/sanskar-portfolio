@@ -7,6 +7,8 @@ const PROFILE_URL = 'https://www.geeksforgeeks.org/profile/solapuresanskar'
 const STORAGE_KEY = 'gfg-profile'
 const DAY_MS = 86_400_000
 const DIFFICULTIES = [
+  { key: 'school', label: 'School', color: '#B2F7F9' },
+  { key: 'basic', label: 'Basic', color: '#CEEA98' },
   { key: 'easy', label: 'Easy', color: '#AED581' },
   { key: 'medium', label: 'Medium', color: '#FFB74D' },
   { key: 'hard', label: 'Hard', color: '#FF7043' },
@@ -182,7 +184,7 @@ function PanelSkeleton({ calendar = false, solved = false }) {
         <div className="gfg-skeleton__solved-layout">
           <span className="gfg-skeleton__donut" />
           <div className="gfg-skeleton__tiles">
-            {Array.from({ length: 3 }, (_, index) => (
+            {Array.from({ length: 5 }, (_, index) => (
               <span key={index} />
             ))}
           </div>
@@ -214,14 +216,23 @@ function SolvedPanel({ errorCode, isLoading, onRetry, solved }) {
     )
   }
 
+  const visibleSegmentCount = DIFFICULTIES.filter(({ key }) => solved[key] > 0).length
+  const gap = visibleSegmentCount > 1 ? (2 / 360) * 100 : 0
+  const arcLengthTotal = 100 - (gap * visibleSegmentCount)
   const segments = DIFFICULTIES.reduce((result, difficulty) => {
     const count = solved[difficulty.key]
-    const length = solved.total > 0 ? (count / solved.total) * 100 : 0
+    const length = count > 0 && solved.total > 0
+      ? (count / solved.total) * arcLengthTotal
+      : 0
+    const offset = result.offset
     return {
-      offset: result.offset + length,
-      values: [...result.values, { ...difficulty, count, length, offset: result.offset }],
+      offset: count > 0
+        ? offset + length + (result.visibleCount < visibleSegmentCount - 1 ? gap : 0)
+        : offset,
+      visibleCount: result.visibleCount + (count > 0 ? 1 : 0),
+      values: [...result.values, { ...difficulty, count, length, offset }],
     }
-  }, { offset: 0, values: [] }).values
+  }, { offset: gap / 2, visibleCount: 0, values: [] }).values
 
   return (
     <section aria-labelledby="gfg-solved-title" className="gfg-panel gfg-panel--solved">
@@ -229,15 +240,15 @@ function SolvedPanel({ errorCode, isLoading, onRetry, solved }) {
       <div className="gfg-solved">
         <div className="gfg-solved__summary">
           <div
-            aria-label={`${displayCount(solved.total)} problems solved`}
+            aria-label={`${displayCount(solved.total)} problems solved across five levels`}
             className="gfg-donut"
             role="img"
           >
             <svg aria-hidden="true" className="gfg-donut__svg" viewBox="0 0 100 100">
-              {solved.total === 0 ? (
+              {visibleSegmentCount === 0 ? (
                 <circle className="gfg-donut__empty" cx="50" cy="50" r="40" />
               ) : (
-                segments.map((segment) => (
+                segments.filter((segment) => segment.count > 0).map((segment) => (
                   <g key={segment.key}>
                     <circle
                       className="gfg-donut__track"
@@ -268,13 +279,8 @@ function SolvedPanel({ errorCode, isLoading, onRetry, solved }) {
               <span>Problems Solved</span>
             </span>
           </div>
-          {(solved.school ?? 0) + (solved.basic ?? 0) > 0 && (
-            <p className="gfg-solved__included">
-              Includes {displayCount((solved.school ?? 0) + (solved.basic ?? 0))} School/Basic
-            </p>
-          )}
         </div>
-        <ul aria-label="Solved problems by difficulty" className="gfg-solved__tiles">
+        <ul aria-label="Solved problems by level" className="gfg-solved__tiles">
           {segments.map((segment) => (
             <li className="gfg-solved__tile" key={segment.key}>
               <span className={`gfg-solved__label gfg-solved__label--${segment.key}`}>
@@ -605,7 +611,7 @@ function GfgCodingScoreCard() {
     <section aria-labelledby="gfg-card-title" className="gfg-card">
       <header className="gfg-card__header">
         <div className="gfg-card__heading">
-          <p className="gfg-card__eyebrow">GEEKSFORGEEKS</p>
+          <p className="gfg-card__eyebrow">GeeksforGeeks</p>
           <h2 className="gfg-card__title" id="gfg-card-title">Coding Score</h2>
         </div>
         <a

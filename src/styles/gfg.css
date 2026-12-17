@@ -31,7 +31,7 @@
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.14em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .gfg-card__title {
@@ -109,6 +109,10 @@
   align-items: center;
 }
 
+.gfg-panel--solved {
+  container-type: inline-size;
+}
+
 .gfg-badges {
   display: grid;
   width: 100%;
@@ -178,13 +182,6 @@
   gap: 6px;
 }
 
-.gfg-solved__included {
-  color: #b3b3b3;
-  font-size: 0.7rem;
-  line-height: 1.35;
-  text-align: center;
-}
-
 .gfg-donut {
   position: relative;
   width: clamp(112px, 13vw, 146px);
@@ -247,8 +244,8 @@
 .gfg-solved__tiles {
   display: grid;
   min-width: 0;
-  flex: 1 1 300px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 1 1 210px;
+  grid-template-columns: repeat(auto-fit, minmax(min(64px, 100%), 1fr));
   align-items: center;
   gap: 8px;
   list-style: none;
@@ -277,12 +274,34 @@
   color: #aed581;
 }
 
+.gfg-solved__label--school {
+  color: #b2f7f9;
+}
+
+.gfg-solved__label--basic {
+  color: #ceea98;
+}
+
 .gfg-solved__label--medium {
   color: #ffb74d;
 }
 
 .gfg-solved__label--hard {
   color: #ff8a65;
+}
+
+@container (min-width: 420px) {
+  .gfg-solved__tiles {
+    grid-template-columns: repeat(3, minmax(64px, 1fr));
+  }
+}
+
+@container (min-width: 490px) {
+  .gfg-solved__tiles {
+    flex-basis: 344px;
+    grid-template-columns: repeat(5, minmax(64px, 1fr));
+    gap: 6px;
+  }
 }
 
 .gfg-solved__tile strong {
@@ -581,6 +600,13 @@
 
   .gfg-submissions__stats {
     text-align: left;
+  }
+}
+
+@media (min-width: 1200px) {
+  .gfg-card__header {
+    min-height: 89px;
+    margin-bottom: 24px;
   }
 }
 
