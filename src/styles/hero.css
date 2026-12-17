@@ -62,14 +62,6 @@
   line-height: 1.4;
 }
 
-.hero__intro {
-  max-width: 60ch;
-  margin-top: 16px;
-  color: var(--muted);
-  font-size: clamp(0.98rem, 1.2vw, 1.08rem);
-  line-height: 1.65;
-}
-
 .hero__education {
   display: flex;
   align-items: flex-start;

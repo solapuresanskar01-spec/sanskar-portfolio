@@ -4,8 +4,6 @@ export const HERO_DATA = {
   eyebrow: 'Portfolio',
   name: 'Sanskar Solapure',
   role: 'Software Engineer / CSE Student',
-  introduction:
-    'I enjoy turning ideas into focused, useful digital experiences. Currently studying Computer Science Engineering at AISSMS Institute of Information Technology, Pune, and building a strong foundation in modern web development and problem solving.',
   education: {
     degree: 'B.E. Computer Science Engineering',
     institution: 'AISSMS Institute of Information Technology, Pune',

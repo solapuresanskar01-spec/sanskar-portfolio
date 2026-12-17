@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Code2 } from 'lucide-react'
+import { gfgBadges } from '../data/profile.js'
 import '../styles/gfg.css'
 
 const PROFILE_URL = 'https://www.geeksforgeeks.org/profile/solapuresanskar'
@@ -284,6 +285,26 @@ function SolvedPanel({ errorCode, isLoading, onRetry, solved }) {
           ))}
         </ul>
       </div>
+    </section>
+  )
+}
+
+function BadgesPanel({ badges }) {
+  const mostRecentBadge = badges[badges.length - 1]
+
+  return (
+    <section aria-labelledby="gfg-badges-title" className="gfg-panel gfg-panel--badges">
+      <h3 className="visually-hidden" id="gfg-badges-title">Badges</h3>
+      <dl className="gfg-badges">
+        <div className="gfg-badges__count-item">
+          <dt>Badges</dt>
+          <dd className="gfg-badges__count">{badges.length}</dd>
+        </div>
+        <div className="gfg-badges__recent">
+          <dt>Most Recent Badge</dt>
+          <dd>{mostRecentBadge.name}</dd>
+        </div>
+      </dl>
     </section>
   )
 }
@@ -607,13 +628,14 @@ function GfgCodingScoreCard() {
         <p className="gfg-card__loading" role="status">Refreshing GeeksforGeeks profile…</p>
       )}
       {!(isLoading && data.solved === undefined && data.submissions === undefined) && (
-        <div className="gfg-dashboard">
+        <div className={`gfg-dashboard${gfgBadges.length > 0 ? ' gfg-dashboard--with-badges' : ''}`}>
           <SolvedPanel
             errorCode={errors.solved}
             isLoading={isLoading}
             onRetry={retry}
             solved={data.solved}
           />
+          {gfgBadges.length > 0 && <BadgesPanel badges={gfgBadges} />}
           <SubmissionsPanel
             data={data}
             errorCode={errors.calendar}

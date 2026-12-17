@@ -6,7 +6,6 @@ export const ABOUT = {
     'Currently studying computer science in Pune and building a strong foundation in modern web development and problem solving.',
   ],
 }
-
 export const EDUCATION = {
   eyebrow: 'EDUCATION',
   heading: 'Education',
@@ -17,25 +16,6 @@ export const EDUCATION = {
 }
 
 export const ABOUT_GLANCE = [
-  {
-    label: 'Education',
-    value: [
-      EDUCATION.institution,
-      EDUCATION.degree,
-      EDUCATION.graduation.replace('Expected graduation: ', 'Expected '),
-    ].join(' · '),
-    href: '#education',
-  },
-  {
-    label: 'Technical skills',
-    value: 'HTML, CSS, JavaScript, React (learning), C++',
-    href: '#skills',
-  },
-  {
-    label: 'Projects',
-    value: "Smart Campus, plus two CampusCode ReBuild '26 hackathon builds",
-    href: '#projects',
-  },
   {
     label: 'Achievements',
     value: 'IEEE SYNAPSE 2026, 9th rank',
@@ -51,11 +31,29 @@ export const ABOUT_GLANCE = [
 ]
 
 export const ABOUT_TOPICS = [
-  'Smart Campus',
-  "CampusCode ReBuild '26 hackathon rounds",
-  'DSA and LeetCode',
-  'React (learning)',
+  {
+    label: 'Smart Campus',
+    href: '#projects',
+    ariaLabel: 'Go to the Projects section',
+  },
+  {
+    label: "CampusCode ReBuild '26 hackathon rounds",
+    href: '#projects',
+    ariaLabel: 'Go to the Projects section',
+  },
+  {
+    label: 'DSA and LeetCode',
+    href: '#learning',
+    ariaLabel: 'Go to the Learning section',
+  },
+  {
+    label: 'React (learning)',
+    href: '#skills',
+    ariaLabel: 'Go to the Skills section',
+  },
 ]
+
+export const gfgBadges = []
 
 export const CONTACT = {
   eyebrow: 'CONTACT',
@@ -75,6 +73,3 @@ export const CONTACT = {
     },
   ],
 }
-
-export const hobbies = []
-export const hobbiesImage = null

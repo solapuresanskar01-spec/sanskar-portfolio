@@ -1,7 +1,4 @@
 import {
-  Code,
-  FolderOpen,
-  GraduationCap,
   Sparkles,
   Target,
   Trophy,
@@ -9,9 +6,6 @@ import {
 import { ABOUT, ABOUT_GLANCE, ABOUT_TOPICS } from '../data/profile.js'
 
 const ABOUT_GLANCE_ICONS = {
-  Education: GraduationCap,
-  'Technical skills': Code,
-  Projects: FolderOpen,
   Achievements: Trophy,
   Strengths: Sparkles,
   'Career objective': Target,
@@ -45,7 +39,15 @@ function About() {
             </h3>
             <ul className="about-section__topics-list">
               {ABOUT_TOPICS.map((topic) => (
-                <li className="about-section__topic" key={topic}>{topic}</li>
+                <li key={topic.label}>
+                  <a
+                    aria-label={topic.ariaLabel}
+                    className="about-section__topic"
+                    href={topic.href}
+                  >
+                    {topic.label}
+                  </a>
+                </li>
               ))}
             </ul>
           </section>
@@ -53,7 +55,7 @@ function About() {
 
         <article aria-labelledby="about-glance-heading" className="profile-section__card about-section__glance">
           <h3 className="about-section__glance-title" id="about-glance-heading">
-            At a glance
+            Highlights
           </h3>
           <dl className="about-section__rows">
             {visibleRows.map((row) => {
@@ -61,20 +63,13 @@ function About() {
 
               return (
                 <div className="about-section__row" key={row.label}>
-                  <Icon aria-hidden="true" className="about-section__row-icon" size={18} />
+                  {Icon && (
+                    <Icon aria-hidden="true" className="about-section__row-icon" size={18} />
+                  )}
                   <div className="about-section__row-content">
                     <dt className="about-section__row-label">{row.label}</dt>
                     <dd className="about-section__row-detail">
                       <span className="about-section__row-value">{row.value}</span>
-                      {row.href && (
-                        <a
-                          aria-label={`View ${row.label} section`}
-                          className="about-section__view"
-                          href={row.href}
-                        >
-                          View
-                        </a>
-                      )}
                     </dd>
                   </div>
                 </div>

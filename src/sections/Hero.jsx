@@ -4,7 +4,7 @@ import { HERO_DATA, SOCIAL_LINKS } from '../data/hero.js'
 import '../styles/hero.css'
 
 function Hero() {
-  const { eyebrow, name, role, introduction, education, actions, imageSrc, imageAlt } = HERO_DATA
+  const { eyebrow, name, role, education, actions, imageSrc, imageAlt } = HERO_DATA
 
   return (
     <section aria-labelledby="hero-heading" className="hero" id="home">
@@ -19,8 +19,6 @@ function Hero() {
         </h1>
 
         <p className="hero__role">{role}</p>
-
-        <p className="hero__intro">{introduction}</p>
 
         <div aria-label="Education" className="hero__education">
           <GraduationCap aria-hidden="true" className="hero__education-icon" size={20} />

@@ -13,7 +13,6 @@ function Navbar({ theme, onToggleTheme }) {
   const [activeHref, setActiveHref] = useState(getInitialActiveHref)
   const headerRef = useRef(null)
   const menuButtonRef = useRef(null)
-  const hasHobbiesLink = NAV_LINKS.some((link) => link.href === '#hobbies')
 
   const isLightTheme = theme === 'light'
   const themeLabel = isLightTheme ? 'Switch to dark theme' : 'Switch to bright theme'
@@ -130,7 +129,7 @@ function Navbar({ theme, onToggleTheme }) {
     <header className="site-header" ref={headerRef}>
       <nav
         aria-label="Primary navigation"
-        className={`navbar${hasHobbiesLink ? ' navbar--with-hobbies' : ''}`}
+        className="navbar"
       >
         <a
           className="navbar__brand"
