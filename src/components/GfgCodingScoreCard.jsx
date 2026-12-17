@@ -6,8 +6,6 @@ const PROFILE_URL = 'https://www.geeksforgeeks.org/profile/solapuresanskar'
 const STORAGE_KEY = 'gfg-profile'
 const DAY_MS = 86_400_000
 const DIFFICULTIES = [
-  { key: 'school', label: 'School', color: '#B2F7F9' },
-  { key: 'basic', label: 'Basic', color: '#CEEA98' },
   { key: 'easy', label: 'Easy', color: '#AED581' },
   { key: 'medium', label: 'Medium', color: '#FFB74D' },
   { key: 'hard', label: 'Hard', color: '#FF7043' },
@@ -36,7 +34,11 @@ function isSolved(value) {
     !Array.isArray(value) &&
     ['total', ...DIFFICULTIES.map(({ key }) => key)].every((key) =>
       isNonNegativeInteger(value[key]),
-    )
+    ) &&
+    ['school', 'basic'].every((key) =>
+      value[key] === undefined || isNonNegativeInteger(value[key]),
+    ) &&
+    isNonNegativeInteger((value.school ?? 0) + (value.basic ?? 0))
   )
 }
 
@@ -171,12 +173,25 @@ function getSolvedErrorMessage(code) {
   return 'GeeksforGeeks solved counts are temporarily unavailable.'
 }
 
-function PanelSkeleton({ calendar = false }) {
+function PanelSkeleton({ calendar = false, solved = false }) {
   return (
-    <div aria-hidden="true" className={`gfg-skeleton${calendar ? ' gfg-skeleton--calendar' : ''}`}>
+    <div aria-hidden="true" className={`gfg-skeleton${calendar ? ' gfg-skeleton--calendar' : ''}${solved ? ' gfg-skeleton--solved' : ''}`}>
       <span />
-      <span />
-      <span />
+      {solved ? (
+        <div className="gfg-skeleton__solved-layout">
+          <span className="gfg-skeleton__donut" />
+          <div className="gfg-skeleton__tiles">
+            {Array.from({ length: 3 }, (_, index) => (
+              <span key={index} />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <>
+          <span />
+          <span />
+        </>
+      )}
     </div>
   )
 }
@@ -187,7 +202,7 @@ function SolvedPanel({ errorCode, isLoading, onRetry, solved }) {
       <section aria-labelledby="gfg-solved-title" className="gfg-panel gfg-panel--solved">
         <h3 className="gfg-panel__title" id="gfg-solved-title">Problems Solved</h3>
         {isLoading ? (
-          <PanelSkeleton />
+          <PanelSkeleton solved />
         ) : (
           <div className="gfg-panel__unavailable" role="alert">
             <p>{getSolvedErrorMessage(errorCode)}</p>
@@ -211,51 +226,59 @@ function SolvedPanel({ errorCode, isLoading, onRetry, solved }) {
     <section aria-labelledby="gfg-solved-title" className="gfg-panel gfg-panel--solved">
       <h3 className="gfg-panel__title" id="gfg-solved-title">Problems Solved</h3>
       <div className="gfg-solved">
-        <div
-          aria-label={`${displayCount(solved.total)} problems solved`}
-          className="gfg-donut"
-          role="img"
-        >
-          <svg aria-hidden="true" className="gfg-donut__svg" viewBox="0 0 100 100">
-            {solved.total === 0 ? (
-              <circle className="gfg-donut__empty" cx="50" cy="50" r="40" />
-            ) : (
-              segments.map((segment) => (
-                <g key={segment.key}>
-                  <circle
-                    className="gfg-donut__track"
-                    cx="50"
-                    cy="50"
-                    pathLength="100"
-                    r="40"
-                    stroke={segment.color}
-                    strokeDasharray={`${segment.length} ${100 - segment.length}`}
-                    strokeDashoffset={-segment.offset}
-                  />
-                  <circle
-                    className="gfg-donut__segment"
-                    cx="50"
-                    cy="50"
-                    pathLength="100"
-                    r="40"
-                    stroke={segment.color}
-                    strokeDasharray={`${segment.length} ${100 - segment.length}`}
-                    strokeDashoffset={-segment.offset}
-                  />
-                </g>
-              ))
-            )}
-          </svg>
-          <span className="gfg-donut__center">
-            <strong>{displayCount(solved.total)}</strong>
-            <span>Problems Solved</span>
-          </span>
+        <div className="gfg-solved__summary">
+          <div
+            aria-label={`${displayCount(solved.total)} problems solved`}
+            className="gfg-donut"
+            role="img"
+          >
+            <svg aria-hidden="true" className="gfg-donut__svg" viewBox="0 0 100 100">
+              {solved.total === 0 ? (
+                <circle className="gfg-donut__empty" cx="50" cy="50" r="40" />
+              ) : (
+                segments.map((segment) => (
+                  <g key={segment.key}>
+                    <circle
+                      className="gfg-donut__track"
+                      cx="50"
+                      cy="50"
+                      pathLength="100"
+                      r="40"
+                      stroke={segment.color}
+                      strokeDasharray={`${segment.length} ${100 - segment.length}`}
+                      strokeDashoffset={-segment.offset}
+                    />
+                    <circle
+                      className="gfg-donut__segment"
+                      cx="50"
+                      cy="50"
+                      pathLength="100"
+                      r="40"
+                      stroke={segment.color}
+                      strokeDasharray={`${segment.length} ${100 - segment.length}`}
+                      strokeDashoffset={-segment.offset}
+                    />
+                  </g>
+                ))
+              )}
+            </svg>
+            <span className="gfg-donut__center">
+              <strong>{displayCount(solved.total)}</strong>
+              <span>Problems Solved</span>
+            </span>
+          </div>
+          {(solved.school ?? 0) + (solved.basic ?? 0) > 0 && (
+            <p className="gfg-solved__included">
+              Includes {displayCount((solved.school ?? 0) + (solved.basic ?? 0))} School/Basic
+            </p>
+          )}
         </div>
-        <ul aria-label="Solved problems by difficulty" className="gfg-legend">
+        <ul aria-label="Solved problems by difficulty" className="gfg-solved__tiles">
           {segments.map((segment) => (
-            <li className="gfg-legend__item" key={segment.key}>
-              <span aria-hidden="true" className="gfg-legend__swatch" style={{ backgroundColor: segment.color }} />
-              <span>{segment.label}</span>
+            <li className="gfg-solved__tile" key={segment.key}>
+              <span className={`gfg-solved__label gfg-solved__label--${segment.key}`}>
+                {segment.label}
+              </span>
               <strong>{displayCount(segment.count)}</strong>
             </li>
           ))}
@@ -452,7 +475,7 @@ function SubmissionsPanel({ data, errorCode, isLoading, onRetry }) {
 function GfgSkeleton() {
   return (
     <div aria-hidden="true" className="gfg-dashboard-skeleton">
-      <PanelSkeleton />
+      <PanelSkeleton solved />
       <PanelSkeleton calendar />
     </div>
   )

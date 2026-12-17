@@ -372,12 +372,14 @@ function SolvedPanel({ solved, attempting }) {
                 <strong>{hasAllMetrics ? displayCount(totalSolved) : '—'}</strong>
                 <span>/ {hasAllMetrics ? displayCount(totalQuestions) : '—'}</span>
               </p>
-              <span>Solved</span>
             </div>
           </div>
-          {isNonNegativeInteger(attempting) && (
-            <p className="leetcode-solved__attempting">{displayCount(attempting)} Attempting</p>
-          )}
+          <div className="leetcode-solved__summary-meta">
+            <p>Solved</p>
+            {isNonNegativeInteger(attempting) && (
+              <p className="leetcode-solved__attempting">{displayCount(attempting)} Attempting</p>
+            )}
+          </div>
         </div>
         <div className="leetcode-solved__tiles">
           {DIFFICULTIES.map((difficulty, index) => {
@@ -399,14 +401,14 @@ function SolvedPanel({ solved, attempting }) {
 
 function BadgesPanel({ badges }) {
   return (
-    <section aria-labelledby="leetcode-badges-title" className="leetcode-panel">
-      <h3 className="leetcode-panel__title" id="leetcode-badges-title">Badges</h3>
+    <section aria-labelledby="leetcode-badges-title" className="leetcode-panel leetcode-panel--badges">
+      <h3 className="visually-hidden" id="leetcode-badges-title">Badges</h3>
       <dl className="leetcode-badges">
-        <div>
-          <dt>Badge count</dt>
+        <div className="leetcode-badges__count-item">
+          <dt>Badges</dt>
           <dd className="leetcode-badges__count">{displayCount(badges?.count)}</dd>
         </div>
-        <div>
+        <div className="leetcode-badges__recent">
           <dt>Most Recent Badge</dt>
           <dd>{badges?.mostRecentName || '—'}</dd>
         </div>
@@ -441,13 +443,28 @@ function SubmissionsPanel({ data }) {
 function DashboardSkeleton() {
   return (
     <div aria-hidden="true" className="leetcode-dashboard-skeleton">
-      {Array.from({ length: 3 }, (_, index) => (
-        <div className={index === 2 ? 'leetcode-dashboard-skeleton__panel leetcode-dashboard-skeleton__panel--wide' : 'leetcode-dashboard-skeleton__panel'} key={index}>
-          <span />
+      <div className="leetcode-dashboard-skeleton__panel leetcode-dashboard-skeleton__panel--solved">
+        <span />
+        <div className="leetcode-dashboard-skeleton__solved-layout">
+          <span className="leetcode-dashboard-skeleton__ring" />
+          <div className="leetcode-dashboard-skeleton__tiles">
+            {Array.from({ length: 3 }, (_, index) => (
+              <span key={index} />
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="leetcode-dashboard-skeleton__panel leetcode-dashboard-skeleton__panel--badges">
+        <div className="leetcode-dashboard-skeleton__badges-layout">
           <span />
           <span />
         </div>
-      ))}
+      </div>
+      <div className="leetcode-dashboard-skeleton__panel leetcode-dashboard-skeleton__panel--wide">
+        <span />
+        <span />
+        <span />
+      </div>
     </div>
   )
 }

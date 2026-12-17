@@ -9,6 +9,7 @@ import Projects from './sections/Projects.jsx';
 import About from './sections/About.jsx';
 import Education from './sections/Education.jsx';
 import Contact from './sections/Contact.jsx';
+import Hobbies from './sections/Hobbies.jsx';
 import Footer from './sections/Footer.jsx';
 import './styles/sections.css';
 
@@ -45,6 +46,7 @@ function App() {
         <About />
         <Education />
         <Contact />
+        <Hobbies />
       </main>
       <Footer />
     </>

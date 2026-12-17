@@ -126,7 +126,9 @@
 .leetcode-dashboard {
   display: grid;
   min-width: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   gap: 14px;
 }
 
@@ -140,7 +142,7 @@
 }
 
 .leetcode-panel--submissions {
-  grid-column: 1 / -1;
+  min-height: 0;
 }
 
 .leetcode-panel__title {
@@ -167,14 +169,22 @@
 }
 
 .leetcode-badges {
-  display: flex;
+  display: grid;
   min-width: 0;
-  flex-direction: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
   gap: 18px;
 }
 
+.leetcode-badges__count-item,
+.leetcode-badges__recent {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
 .leetcode-badges__count {
-  margin-top: 5px;
   font-size: clamp(2rem, 4vw, 2.8rem);
   font-variant-numeric: tabular-nums;
 }
@@ -191,9 +201,9 @@
 }
 
 .leetcode-solved__layout {
-  display: grid;
+  display: flex;
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr) minmax(118px, 0.8fr);
+  flex-wrap: wrap;
   align-items: center;
   gap: clamp(8px, 1.8vw, 18px);
 }
@@ -201,9 +211,10 @@
 .leetcode-solved__summary {
   display: flex;
   min-width: 0;
+  flex: 0 0 clamp(112px, 26%, 140px);
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .leetcode-solved__ring {
@@ -269,10 +280,15 @@
   font-variant-numeric: tabular-nums;
 }
 
-.leetcode-solved__ring-center > span {
+.leetcode-solved__summary-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
   color: #f5f5f5;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
+  line-height: 1.35;
 }
 
 .leetcode-solved__attempting {
@@ -285,16 +301,20 @@
 .leetcode-solved__tiles {
   display: grid;
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 7px;
+  flex: 1 1 300px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
 }
 
 .leetcode-solved__tile {
   display: flex;
   min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  min-height: 68px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
   padding: 9px 10px;
   border: 1px solid #393939;
   border-radius: 10px;
@@ -302,7 +322,7 @@
 }
 
 .leetcode-solved__label {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 800;
 }
 
@@ -323,7 +343,7 @@
   font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-  text-align: right;
+  text-align: left;
 }
 
 .leetcode-submissions__header {
@@ -524,13 +544,17 @@
 
 .leetcode-dashboard-skeleton {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   gap: 14px;
 }
 
 .leetcode-dashboard-skeleton__panel {
   display: grid;
-  min-height: 185px;
+  min-width: 0;
+  min-height: 0;
   align-content: start;
   gap: 14px;
   padding: 18px;
@@ -540,11 +564,61 @@
 }
 
 .leetcode-dashboard-skeleton__panel--wide {
-  grid-column: 1 / -1;
   min-height: 205px;
 }
 
-.leetcode-dashboard-skeleton__panel span {
+.leetcode-dashboard-skeleton__panel--solved {
+  min-height: 185px;
+}
+
+.leetcode-dashboard-skeleton__panel--badges {
+  min-height: 88px;
+}
+
+.leetcode-dashboard-skeleton__solved-layout {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.leetcode-dashboard-skeleton__ring {
+  width: clamp(112px, 15vw, 140px);
+  height: clamp(112px, 15vw, 140px);
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+
+.leetcode-dashboard-skeleton__tiles {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 300px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.leetcode-dashboard-skeleton__tiles span {
+  width: auto;
+  height: 68px;
+  background: #393939;
+  animation: leetcodeCardPulse 1.4s ease-in-out infinite alternate;
+}
+
+.leetcode-dashboard-skeleton__badges-layout {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 18px;
+}
+
+.leetcode-dashboard-skeleton__badges-layout span {
+  width: 100%;
+  height: 40px;
+}
+
+.leetcode-dashboard-skeleton__panel > span {
   display: block;
   width: 56%;
   height: 13px;
@@ -553,38 +627,39 @@
   animation: leetcodeCardPulse 1.4s ease-in-out infinite alternate;
 }
 
-.leetcode-dashboard-skeleton__panel span:first-child {
+.leetcode-dashboard-skeleton__panel > span:first-child {
   width: 32%;
   height: 17px;
+}
+
+.leetcode-dashboard-skeleton__panel--solved .leetcode-dashboard-skeleton__ring {
+  width: clamp(112px, 15vw, 140px);
+  height: clamp(112px, 15vw, 140px);
+  background: #393939;
+  animation: leetcodeCardPulse 1.4s ease-in-out infinite alternate;
+}
+
+.leetcode-dashboard-skeleton__panel--badges {
+  display: flex;
+  align-items: center;
+}
+
+.leetcode-dashboard-skeleton__panel--badges .leetcode-dashboard-skeleton__badges-layout {
+  flex: 1;
+}
+
+.leetcode-dashboard-skeleton__badges-layout span {
+  display: block;
+  width: 100%;
+  height: 40px;
+  border-radius: 5px;
+  background: #393939;
+  animation: leetcodeCardPulse 1.4s ease-in-out infinite alternate;
 }
 
 @keyframes leetcodeCardPulse {
   to {
     background: #505050;
-  }
-}
-
-@media (max-width: 899.5px) {
-  .leetcode-dashboard,
-  .leetcode-dashboard-skeleton {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .leetcode-panel--submissions,
-  .leetcode-dashboard-skeleton__panel--wide {
-    grid-column: auto;
-  }
-}
-
-@media (min-width: 1100px) and (max-width: 1199.5px) {
-  .leetcode-dashboard,
-  .leetcode-dashboard-skeleton {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .leetcode-panel--submissions,
-  .leetcode-dashboard-skeleton__panel--wide {
-    grid-column: auto;
   }
 }
 
@@ -601,6 +676,14 @@
   .leetcode-submissions__stats {
     justify-content: flex-start;
     text-align: left;
+  }
+
+  .leetcode-badges {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .leetcode-dashboard-skeleton__badges-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -622,7 +705,10 @@
     transition: none;
   }
 
-  .leetcode-dashboard-skeleton__panel span {
+  .leetcode-dashboard-skeleton__panel > span,
+  .leetcode-dashboard-skeleton__ring,
+  .leetcode-dashboard-skeleton__tiles span,
+  .leetcode-dashboard-skeleton__badges-layout span {
     animation: none;
   }
 }

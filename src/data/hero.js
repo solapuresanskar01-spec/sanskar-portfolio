@@ -1,3 +1,5 @@
+import { Binary } from 'lucide-react'
+
 export const HERO_DATA = {
   eyebrow: 'Portfolio',
   name: 'Sanskar Solapure',
@@ -34,5 +36,10 @@ export const SOCIAL_LINKS = [
     name: 'LeetCode',
     href: 'https://leetcode.com/u/sanskarsolapure/',
     iconSrc: '/assets/icons/code.png',
+  },
+  {
+    name: 'GeeksforGeeks',
+    href: 'https://www.geeksforgeeks.org/profile/solapuresanskar',
+    icon: Binary,
   },
 ]

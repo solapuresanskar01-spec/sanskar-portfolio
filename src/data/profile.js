@@ -75,3 +75,6 @@ export const CONTACT = {
     },
   ],
 }
+
+export const hobbies = []
+export const hobbiesImage = null
