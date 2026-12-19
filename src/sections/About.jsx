@@ -13,7 +13,9 @@ const ABOUT_GLANCE_ICONS = {
 
 function About() {
   const visibleRows = ABOUT_GLANCE.filter(
-    ({ value }) => typeof value === 'string' && value.trim().length > 0,
+    ({ value }) => Array.isArray(value)
+      ? value.length > 0
+      : typeof value === 'string' && value.trim().length > 0,
   )
 
   return (
@@ -69,7 +71,19 @@ function About() {
                   <div className="about-section__row-content">
                     <dt className="about-section__row-label">{row.label}</dt>
                     <dd className="about-section__row-detail">
-                      <span className="about-section__row-value">{row.value}</span>
+                      {Array.isArray(row.value) ? (
+                        row.value.length === 1 ? (
+                          <span className="about-section__row-value">{row.value[0]}</span>
+                        ) : (
+                          <ul className="about-section__row-value about-section__row-list">
+                            {row.value.map((achievement, index) => (
+                              <li key={`${achievement}-${index}`}>{achievement}</li>
+                            ))}
+                          </ul>
+                        )
+                      ) : (
+                        <span className="about-section__row-value">{row.value}</span>
+                      )}
                     </dd>
                   </div>
                 </div>

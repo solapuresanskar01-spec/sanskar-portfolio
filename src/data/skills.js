@@ -1,18 +1,6 @@
-export const SKILL_GROUPS = [
-  {
-    label: 'Languages',
-    skills: ['C++', 'Python', 'JavaScript'],
-  },
-  {
-    label: 'Frontend',
-    skills: ['HTML', 'CSS', 'React (learning)'],
-  },
-  {
-    label: 'Backend & hosting',
-    skills: ['Supabase', 'Vercel'],
-  },
-  {
-    label: 'Tools',
-    skills: ['Git/GitHub (basic)'],
-  },
-]
+import { CONTENT } from './content.js'
+
+export const SKILL_GROUPS = CONTENT.skills.map(({ group, items }) => ({
+  label: group,
+  skills: items,
+}))

@@ -175,6 +175,13 @@
   overflow-wrap: anywhere;
 }
 
+.about-section__row-list {
+  display: grid;
+  gap: 4px;
+  list-style: disc;
+  padding-left: 1.2em;
+}
+
 @media (min-width: 900px) {
   .about-section__layout {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);

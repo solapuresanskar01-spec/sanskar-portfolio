@@ -24,7 +24,9 @@ function Education() {
           <h3 className="education-section__institution">{EDUCATION.institution}</h3>
           <p className="profile-section__copy">{EDUCATION.degree}</p>
           <p className="profile-section__muted">{EDUCATION.graduation}</p>
-          <p className="profile-section__muted">{EDUCATION.cgpa}</p>
+          {EDUCATION.cgpa && (
+            <p className="profile-section__muted">{EDUCATION.cgpa}</p>
+          )}
         </div>
       </article>
     </section>

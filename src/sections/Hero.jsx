@@ -5,6 +5,9 @@ import '../styles/hero.css'
 
 function Hero() {
   const { eyebrow, name, role, education, actions, imageSrc, imageAlt } = HERO_DATA
+  const educationMeta = [education.institution, education.graduation]
+    .filter((value) => value.trim())
+    .join(' · ')
 
   return (
     <section aria-labelledby="hero-heading" className="hero" id="home">
@@ -25,7 +28,7 @@ function Hero() {
           <div className="hero__education-copy">
             <p className="hero__education-degree">{education.degree}</p>
             <p className="hero__education-meta">
-              {education.institution} &middot; {education.graduation}
+              {educationMeta}
             </p>
           </div>
         </div>

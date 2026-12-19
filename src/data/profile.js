@@ -1,59 +1,45 @@
+import { CONTENT, TOPIC_ARIA_LABELS } from './content.js'
+
 export const ABOUT = {
   eyebrow: 'ABOUT',
   heading: 'About',
-  paragraphs: [
-    'I enjoy turning ideas into focused, useful digital experiences.',
-    'Currently studying computer science in Pune and building a strong foundation in modern web development and problem solving.',
-  ],
+  paragraphs: CONTENT.about.paragraphs,
 }
+
+const education = CONTENT.education
+const cgpa = [education.cgpaLabel, education.cgpaValue].filter((value) => value.trim()).join(': ')
+
 export const EDUCATION = {
   eyebrow: 'EDUCATION',
   heading: 'Education',
-  institution: 'AISSMS Institute of Information Technology, Pune',
-  degree: 'B.E. Computer Science Engineering',
-  graduation: 'Expected graduation: 2029',
-  cgpa: 'First-year CGPA: 7.6/10',
+  institution: education.institution,
+  degree: education.degree,
+  graduation: education.graduation,
+  cgpa,
 }
 
 export const ABOUT_GLANCE = [
   {
     label: 'Achievements',
-    value: 'IEEE SYNAPSE 2026, 9th rank',
+    value: CONTENT.highlights.achievements,
   },
   {
     label: 'Strengths',
-    value: 'Problem-solving, teamwork, willingness to learn',
+    value: CONTENT.highlights.strengths,
   },
   {
     label: 'Career objective',
-    value: '',
+    value: CONTENT.highlights.careerObjective,
   },
 ]
 
-export const ABOUT_TOPICS = [
-  {
-    label: 'Smart Campus',
-    href: '#projects',
-    ariaLabel: 'Go to the Projects section',
-  },
-  {
-    label: "CampusCode ReBuild '26 hackathon rounds",
-    href: '#projects',
-    ariaLabel: 'Go to the Projects section',
-  },
-  {
-    label: 'DSA and LeetCode',
-    href: '#learning',
-    ariaLabel: 'Go to the Learning section',
-  },
-  {
-    label: 'React (learning)',
-    href: '#skills',
-    ariaLabel: 'Go to the Skills section',
-  },
-]
+export const ABOUT_TOPICS = CONTENT.about.topics.map((topic) => ({
+  ...topic,
+  href: `#${topic.target}`,
+  ariaLabel: `Go to the ${TOPIC_ARIA_LABELS[topic.target]} section`,
+}))
 
-export const gfgBadges = []
+export const gfgBadges = CONTENT.gfgBadges
 
 export const CONTACT = {
   eyebrow: 'CONTACT',

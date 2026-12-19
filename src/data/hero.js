@@ -1,13 +1,14 @@
 import { Binary } from 'lucide-react'
+import { CONTENT } from './content.js'
 
 export const HERO_DATA = {
   eyebrow: 'Portfolio',
   name: 'Sanskar Solapure',
   role: 'Software Engineer / CSE Student',
   education: {
-    degree: 'B.E. Computer Science Engineering',
-    institution: 'AISSMS Institute of Information Technology, Pune',
-    graduation: 'Expected Graduation: 2029',
+    degree: CONTENT.education.degree,
+    institution: CONTENT.education.institution,
+    graduation: CONTENT.education.graduation,
   },
   actions: {
     projectsHref: '#projects',

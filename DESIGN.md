@@ -92,7 +92,7 @@ The current page places the Hero first, followed by an overview: GitHub Contribu
 
 ### Projects section
 
-The Projects section follows the overview. Its verified content and destinations live in `src/data/projects.js` with the fields `badge`, `title`, `description`, `stack`, `repoUrl`, `liveUrl`, `image`, and `imageAlt`. Smart Campus is featured with its image beside its details at 900px and wider, and above its details below 900px. The two CampusCode cards form an equal-height two-column row from 700px, then stack below 700px. Keep all project text grounded only in supplied, verified facts: do not infer features, outcomes, metrics, team size, or working authentication.
+The Projects section follows the overview. Its verified content and destinations live in `src/data/content.json` under `projects`, with the fields `badge`, `title`, `description`, `stack`, `repoUrl`, `liveUrl`, `image`, and `imageAlt`. Smart Campus is featured with its image beside its details at 900px and wider, and above its details below 900px. The two CampusCode cards form an equal-height two-column row from 700px, then stack below 700px. If an odd number of secondary projects exists, the last card spans the full row. Keep all project text grounded only in supplied, verified facts: do not infer features, outcomes, metrics, team size, or working authentication.
 
 ### Section placement and purpose
 
@@ -106,7 +106,7 @@ The Projects section follows the overview. Its verified content and destinations
 8. **Open source:** A card for verified public contributions or maintainership, with direct repository links. The current repository lists personal projects but does not establish external open-source contributions. Hide this card until there are verified contribution details; do not equate a personal GitHub project with outside contributions.
 9. **Education:** B.E. / Computer Science Engineering at AISSMS Institute of Information Technology, Pune; expected graduation 2029. Use the degree wording supplied by Sanskar and keep the date clearly marked as expected.
 10. **Experience:** Include only verified roles, organization names, dates, and responsibilities supplied by Sanskar. No employment history is currently verified. Omit the section/card until accurate content is available; do not imply that no experience exists.
-11. **Projects:** Feature Smart Campus first, followed by CampusCode, ReBuild '26 Round 1 and CampusCode, ReBuild '26 Round 2. Source their text, stack, image alt text, and destinations from the verified entries in `src/data/projects.js`; do not add unverified features, outcomes, metrics, or claims.
+11. **Projects:** Feature Smart Campus first, followed by CampusCode, ReBuild '26 Round 1 and CampusCode, ReBuild '26 Round 2. Source their text, stack, image alt text, and destinations from the verified `projects` entries in `src/data/content.json`; do not add unverified features, outcomes, metrics, or claims.
 12. **Contact:** A clear email-focused CTA using `mailto:solapuresanskar01@gmail.com`, with supplied GitHub, LinkedIn, and LeetCode destinations as secondary actions. Do not publish the phone number from the resume and do not introduce a form without a backend and a defined privacy/handling policy.
 13. **Footer:** Name, compact section links, and verified profile destinations. A copyright year may be generated from the current date at runtime. Do not add generic claims or unsupported badges.
 
@@ -125,7 +125,32 @@ Keep the project section the main content showcase after the hero/GitHub overvie
 - LeetCode: `https://leetcode.com/u/sanskarsolapure/`.
 - Do not display the phone number contained in the resume anywhere on the page, metadata, or analytics.
 - External links should open in a new tab only where useful and use `rel="noopener noreferrer"`.
-- Keep project details and links sourced from `src/data/projects.js`. Do not add project claims beyond verified facts supplied for each project.
+- Keep project details and links sourced from `src/data/content.json` through the data adapter. Do not add project claims beyond verified facts supplied for each project.
+
+### Editable content and validation
+
+`src/data/content.json` is the hand-editable source for the verified portfolio content:
+
+| Key | Controls |
+| --- | --- |
+| `schemaVersion` | Content schema version; keep it at `1`. |
+| `about.paragraphs` | The two About paragraphs. |
+| `about.topics` | Ask-me-about links as `{ label, target }`; targets are `projects`, `skills`, `learning`, `certifications`, `education`, `about`, or `contact`. |
+| `highlights.achievements` | Achievement strings shown in the Highlights row. One entry remains plain text; multiple entries appear as a list. |
+| `highlights.strengths`, `highlights.careerObjective` | The Strengths and optional Career objective rows. An empty career objective stays hidden. |
+| `education` | `institution`, `degree`, the full `graduation` string, `cgpaLabel`, and `cgpaValue`. Both the Hero education block and Education section use this object. |
+| `projects` | Ordered project cards with badge, title, description, stack, HTTPS repository/demo URLs, image path, and image alt text. The first is featured; later items use the secondary grid. |
+| `skills` | Ordered `{ group, items }` groups displayed by the Skills card. |
+| `certifications` | Optional certification entries; starts empty and renders no section when empty. |
+| `gfgBadges` | Optional `{ name }` badge entries; starts empty and renders no badge strip when empty. |
+
+`src/data/content.js` defensively imports and normalizes this JSON. It defaults malformed arrays and strings to empty values, drops projects without titles, certifications without both title and issuer, badges without names, and topics with unknown targets. Non-HTTPS URLs are cleared so their items remain visible without a link. The existing data modules adapt these values to their current export shapes; components continue to consume those exports.
+
+`scripts/validate-content.mjs` checks the schema version, required fields, title limits of 120 characters, description and paragraph limits of 600 characters, other short-field limits of 200 characters, HTTPS URLs, topic targets, project image path/extension/existence, control characters, and array limits (12 projects, 20 stack entries per project, 60 certifications, 8 skill groups, 20 items per skill group, 20 achievements, and 8 topics). Run `npm run validate-content` after editing. `npm run build` runs the same validator through `prebuild` and stops with a readable error list if the JSON is invalid. The validator can be pointed at a temporary JSON copy with `CONTENT_JSON_PATH` for testing; it does not modify the source file.
+
+When editing by hand, preserve valid JSON syntax (double-quoted keys and strings, commas between entries, and no trailing commas), copy only verified facts, keep project images under `public/assets/projects/` with an allowed image extension, and use HTTPS destinations. Run the validator before building. Do not use HTML strings or `dangerouslySetInnerHTML`; content is rendered as text.
+
+The following remain in code rather than `content.json`: the name and role label; contact and social URLs and labels; API usernames and endpoints; navigation, resume actions, learning-card copy, section headings and presentation labels; theme colors, layout, and component behavior.
 
 ### Resume asset discrepancy
 
@@ -157,15 +182,15 @@ The Coding Score card uses public, unauthenticated data from the unofficial `pra
 
 The card uses a segmented difficulty donut and text legend, plus a 365-day UTC submissions calendar with blue levels for 1, 2–3, 4–6, and 7 or more submissions. The calendar is horizontally scrollable, starts at the newest week, and supports one-tab-stop arrow-key navigation. Its panels degrade independently and may use a validated local saved copy. Responses are cached with `s-maxage=3600` and `stale-while-revalidate=86400`; local Vite development does not execute this Vercel function, so the card shows its unavailable state without a compatible function runtime.
 
-The optional GfG badges strip reads `gfgBadges` from `src/data/profile.js`, an array of `{ name }` items that starts empty. When populated, show the “Badges” label and count plus “Most Recent Badge” with the last item's name in a text-only strip below the solved panel. When empty, render no strip or empty-state message.
+The optional GfG badges strip reads `gfgBadges` from `src/data/content.json` through the existing data adapter, an array of `{ name }` items that starts empty. When populated, show the “Badges” label and count plus “Most Recent Badge” with the last item's name in a text-only strip below the solved panel. When empty, render no strip or empty-state message.
 
 ### About, Education, Contact, and Footer
 
-After the existing overview rows, the page presents Certifications only when its data array is non-empty, then About, Education, Contact, and the footer. The section copy and profile facts are sourced from `src/data/profile.js` and contain only verified facts supplied for this portfolio; do not infer or invent additional content. Each section uses the shared theme-aware card surface, border, and radius tokens. The education card reuses the hero graduation-cap icon. Contact provides only the supplied email, LinkedIn, and GitHub links; it does not collect form data. The footer contains only the current-year copyright and a Back to top link.
+After the existing overview rows, the page presents Certifications only when its data array is non-empty, then About, Education, Contact, and the footer. About, highlights, education, certifications, and badge values come from `src/data/content.json`; Contact details remain in code. All content must contain only verified facts supplied for this portfolio; do not infer or invent additional content. Each section uses the shared theme-aware card surface, border, and radius tokens. The education card reuses the hero graduation-cap icon. Contact provides only the supplied email, LinkedIn, and GitHub links; it does not collect form data. The footer contains only the current-year copyright and a Back to top link.
 
-The About section keeps its existing eyebrow, heading, and two paragraphs. At 900px and wider, the introduction and linked “Ask me about” tags occupy the left 40% and a content-sized “Highlights” card occupies the right 60%, with top edges aligned; below 900px they stack in that order. The paragraphs use `1.0625rem` primary-color text and comfortable line-height. The card rows are an ordered `ABOUT_GLANCE` array in `src/data/profile.js`; keep Achievements and Strengths, and render Career objective only when its value is a non-empty string. Empty values stay hidden. Topic links are sourced from `ABOUT_TOPICS`, have a 44px minimum height and accessible destination labels, and navigate to Projects, Learning, or Skills below the sticky navbar. The Learning wrapper uses a 96px scroll offset.
+The About section keeps its existing eyebrow, heading, and two paragraphs. At 900px and wider, the introduction and linked “Ask me about” tags occupy the left 40% and a content-sized “Highlights” card occupies the right 60%, with top edges aligned; below 900px they stack in that order. The paragraphs use `1.0625rem` primary-color text and comfortable line-height. The card rows adapt the `highlights` object in `src/data/content.json`; keep Achievements and Strengths, and render Career objective only when its value is a non-empty string. A single achievement remains plain text; multiple achievements use a plain unordered list. Empty values stay hidden. Topic links come from `about.topics`, have a 44px minimum height and accessible destination labels, and navigate to their validated targets below the sticky navbar. The Learning wrapper uses a 96px scroll offset.
 
-The standalone Certifications section follows the wrapper containing the LeetCode and GeeksforGeeks Learning cards and appears immediately before About. It renders nothing—not even a section or heading—while `src/data/certifications.js` exports an empty array. When populated, it is a full-width card using the Education card's theme-aware surface, border, radius, and shadow treatment, with the Lucide `Award` icon, a `CERTIFICATIONS` eyebrow, and the existing section-heading style. Required item fields are `title` and `issuer`; optional fields are `year`, `url` (HTTPS only), and `project`. Items form a responsive grid of three columns at 1100px and wider, two at 700px and wider, and one below 700px. Each rounded item shows its bold title and a muted metadata line from the fields that exist, joined by ` · `. Items with an HTTPS URL are a single safe new-tab link with an external-link icon, an accessible label, visible keyboard focus, a cobalt hover border, and a 44px minimum height; items without a URL are plain non-interactive tiles. Show the first six items, then use a 44px See more/See less button with `aria-expanded` and `aria-controls` only when more than six exist. Links must go to issuer verification pages, not self-hosted certificate files. Keep titles and metadata untruncated and wrapping without horizontal overflow.
+The standalone Certifications section follows the wrapper containing the LeetCode and GeeksforGeeks Learning cards and appears immediately before About. It renders nothing—not even a section or heading—while `certifications` in `src/data/content.json` is an empty array. When populated, it is a full-width card using the Education card's theme-aware surface, border, radius, and shadow treatment, with the Lucide `Award` icon, a `CERTIFICATIONS` eyebrow, and the existing section-heading style. Required item fields are `title` and `issuer`; optional fields are `year`, `url` (HTTPS only), and `project`. Items form a responsive grid of three columns at 1100px and wider, two at 700px and wider, and one below 700px. Each rounded item shows its bold title and a muted metadata line from the fields that exist, joined by ` · `. Items with an HTTPS URL are a single safe new-tab link with an external-link icon, an accessible label, visible keyboard focus, a cobalt hover border, and a 44px minimum height; items without a URL are plain non-interactive tiles. Show the first six items, then use a 44px See more/See less button with `aria-expanded` and `aria-controls` only when more than six exist. Links must go to issuer verification pages, not self-hosted certificate files. Keep titles and metadata untruncated and wrapping without horizontal overflow.
 
 No optional content section appears after Contact, and the six-link navigation ends at Contact. Contact remains the active navigation item at the page bottom.
 
@@ -253,9 +278,13 @@ src/
     ContactCard.jsx
     Footer.jsx
   data/
-    portfolio.js
+    content.json
+    content.js
+    hero.js
+    profile.js
     projects.js
     skills.js
+    certifications.js
   hooks/
     useReducedMotion.js (only if shared behavior requires a hook)
   styles/
@@ -270,6 +299,8 @@ public/
 api/
   github-contributions.js (GitHub GraphQL Vercel Function)
   leetcode-profile.js (unofficial public LeetCode GraphQL Vercel Function)
+scripts/
+  validate-content.mjs
 ```
 
 The current overview implementation includes `GitHubContributions.jsx` and `LearningCard.jsx`; the latter owns LeetCode loading, saved data, accessible interactions, and its dashboard panels. The two calendars remain separate because GitHub provides a complete week/day calendar and LeetCode provides a sparse epoch-keyed count map. Keep `main.jsx` as the React bootstrap and static Learning DSA copy in `src/data/learning.js`.
