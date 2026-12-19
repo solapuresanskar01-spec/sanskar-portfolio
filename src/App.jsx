@@ -8,9 +8,11 @@ import Hero from './sections/Hero.jsx';
 import Projects from './sections/Projects.jsx';
 import About from './sections/About.jsx';
 import Education from './sections/Education.jsx';
+import Certifications from './sections/Certifications.jsx';
 import Contact from './sections/Contact.jsx';
 import Footer from './sections/Footer.jsx';
 import './styles/sections.css';
+import './styles/certifications.css';
 
 function App() {
   const [theme, setTheme] = useState(
@@ -42,6 +44,7 @@ function App() {
             <GfgCodingScoreCard />
           </div>
         </div>
+        <Certifications />
         <About />
         <Education />
         <Contact />

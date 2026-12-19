@@ -219,126 +219,6 @@
   font-size: 0.92rem;
 }
 
-.certifications-card {
-  display: grid;
-  gap: 16px;
-  margin-top: 16px;
-}
-
-.certifications-card__header {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 10px;
-}
-
-.certifications-card__icon {
-  flex: 0 0 auto;
-  color: var(--accent);
-}
-
-.certifications-card__eyebrow {
-  margin: 0;
-}
-
-.certifications-card__list {
-  display: grid;
-  min-width: 0;
-  gap: 10px;
-  list-style: none;
-}
-
-.certifications-card__item {
-  min-width: 0;
-}
-
-.certifications-card__row {
-  display: flex;
-  min-width: 0;
-  min-height: 44px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface-muted);
-  color: var(--text);
-}
-
-.certifications-card__row--link {
-  transition: border-color 160ms ease, transform 160ms ease;
-}
-
-.certifications-card__row--link:hover {
-  border-color: #0047ab;
-}
-
-.certifications-card__row--link:focus-visible,
-.certifications-card__toggle:focus-visible {
-  outline: 3px solid #0047ab;
-  outline-offset: 3px;
-}
-
-.certifications-card__copy {
-  display: grid;
-  min-width: 0;
-  gap: 4px;
-}
-
-.certifications-card__title {
-  color: var(--text);
-  font-size: 1rem;
-  font-weight: 750;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.certifications-card__meta {
-  color: var(--muted);
-  font-size: 0.92rem;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-.certifications-card__external-icon {
-  flex: 0 0 auto;
-  color: var(--muted);
-}
-
-.certifications-card__toggle {
-  display: inline-flex;
-  min-width: 112px;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  justify-self: start;
-  padding: 0 14px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--surface-muted);
-  color: var(--text);
-  font-size: 0.9rem;
-  font-weight: 700;
-  transition: border-color 160ms ease, background-color 160ms ease;
-}
-
-.certifications-card__toggle:hover {
-  border-color: #0047ab;
-}
-
-@media (hover: hover) {
-  .certifications-card__row--link:hover {
-    transform: translateY(-2px);
-  }
-}
-
-[data-theme="dark"] .certifications-card__row--link:focus-visible,
-[data-theme="dark"] .certifications-card__toggle:focus-visible {
-  outline-color: #80cfff;
-}
-
 .contact-section__card {
   display: grid;
   gap: 18px;
@@ -443,13 +323,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .contact-section__link,
-  .about-section__topic,
-  .certifications-card__row--link,
-  .certifications-card__toggle {
+  .about-section__topic {
     transition: none;
-  }
-
-  .certifications-card__row--link:hover {
-    transform: none;
   }
 }
