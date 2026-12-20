@@ -31,3 +31,4 @@ dist-ssr
 
 # Local recovery backup of the old Git data
 .git.damaged/
+.content-backups/

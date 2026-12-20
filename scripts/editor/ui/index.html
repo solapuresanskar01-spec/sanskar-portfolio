@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="editor-token" content="__EDITOR_TOKEN__">
+    <meta name="editor-schema" content="__EDITOR_SCHEMA__">
+    <meta name="theme-color" content="#f4f6fa">
+    <title>Local Portfolio Content Editor</title>
+    <link rel="stylesheet" href="/editor.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">LOCAL WORKSPACE ONLY</p>
+        <h1>Portfolio content editor</h1>
+      </div>
+      <div class="branch-banner">
+        <span class="branch-label">Git branch</span>
+        <strong id="branch-name">Loading…</strong>
+        <span>This editor is local only; it is not part of the deployed site.</span>
+      </div>
+    </header>
+
+    <p class="scope-note">
+      Edit portfolio text and lists here. Names, links, role, photo, resume, colors, and layout are not editable.
+    </p>
+
+    <main class="workspace">
+      <section class="editor-panel" aria-label="Portfolio content form">
+        <div class="toolbar">
+          <div class="status-area">
+            <p id="save-status" role="status">Loading content…</p>
+            <p id="error-summary" class="error-summary" role="alert" hidden></p>
+          </div>
+          <button id="save-button" class="primary-button" type="button" disabled>Save</button>
+        </div>
+        <nav id="tabs" class="tabs" role="tablist" aria-label="Content sections"></nav>
+        <div id="editor-form" class="form-content" role="tabpanel"></div>
+        <details class="publish-panel">
+          <summary>Publish changes</summary>
+          <div class="publish-content">
+            <p class="branch-large" id="publish-branch">Loading branch…</p>
+            <p id="live-warning" class="live-warning" hidden>This will update your LIVE site.</p>
+            <p id="publish-remote" class="muted-copy"></p>
+            <ul id="publish-files" class="file-list"></ul>
+            <label class="field-label" for="publish-confirm">Type the branch name to confirm</label>
+            <input id="publish-confirm" autocomplete="off" type="text">
+            <p id="publish-confirm-counter" class="muted-copy">0 characters · must exactly match the branch name</p>
+            <label class="field-label" for="publish-note">Optional commit note (100 characters max)</label>
+            <input id="publish-note" maxlength="100" type="text">
+            <p id="publish-note-counter" class="muted-copy">0 / 100 characters</p>
+            <p id="publish-status" class="muted-copy" role="status"></p>
+            <button id="publish-button" class="danger-button" type="button" disabled>Build, commit, and push</button>
+          </div>
+        </details>
+      </section>
+
+      <aside id="preview-panel" class="preview-panel" aria-label="Live site preview">
+        <div class="preview-toolbar">
+          <div class="preview-size-controls" role="group" aria-label="Preview width">
+            <button id="desktop-preview" class="secondary-button selected" type="button" aria-pressed="true">Desktop</button>
+            <button id="phone-preview" class="secondary-button" type="button" aria-pressed="false">Phone (390px)</button>
+          </div>
+          <button id="reload-preview" class="secondary-button" type="button">Reload preview</button>
+        </div>
+        <div class="preview-frame-wrap">
+          <iframe
+            id="site-preview"
+            title="Live preview of the portfolio website"
+            src="http://127.0.0.1:5173"
+          ></iframe>
+        </div>
+      </aside>
+    </main>
+    <button id="small-preview-toggle" class="primary-button small-preview-toggle" type="button" aria-expanded="false">
+      Show preview
+    </button>
+    <script src="/editor.js" defer></script>
+  </body>
+</html>

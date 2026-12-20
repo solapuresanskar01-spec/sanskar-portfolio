@@ -150,6 +150,16 @@ Keep the project section the main content showcase after the hero/GitHub overvie
 
 When editing by hand, preserve valid JSON syntax (double-quoted keys and strings, commas between entries, and no trailing commas), copy only verified facts, keep project images under `public/assets/projects/` with an allowed image extension, and use HTTPS destinations. Run the validator before building. Do not use HTML strings or `dangerouslySetInnerHTML`; content is rendered as text.
 
+## Local content editor
+
+Start the local-only editor with `npm run edit`. It opens at `http://127.0.0.1:5180` and starts the Vite development preview at `http://127.0.0.1:5173`. The editor is served from `scripts/editor/ui/`; it is not imported by the React app and is not deployed with the portfolio.
+
+The form edits only the content represented in `src/data/content.json`: About text and topic links, Highlights, Education text including CGPA, project descriptions/details and project images, skills groups, certification details, and GfG badge names. Names, links and contact details, role, profile photo, resume, colors, theme, and layout are not editable. Uploaded project images are resized and converted to WebP in the browser before they are stored under `public/assets/projects/`.
+
+The editor listens only on the IPv4 loopback address. It checks the request host and origin, rejects cross-site page navigation, and requires a fresh random per-launch token for its API. It serves only its three UI files, adds restrictive browser security headers, limits request sizes, validates every content save and restore, and uses an on-disk hash to detect edits made outside the form. Saves first keep a timestamped backup and then replace `content.json` atomically. These checks reduce accidental or browser-originated access; they do **not** protect against software already running on this computer or anyone with access to this PC.
+
+Backups are kept in the ignored `.content-backups/` folder, with the 30 newest retained. Use the editor's Backups selector and Restore action to recover after a bad save; restore validates the backup and first saves the current content as another backup. The editor does not publish automatically. Its optional Publish panel shows the current branch and allowed changed files, runs a production build, asks you to type the branch name, then stages only content and project-image paths, commits them, and runs a normal `git push`. On `main`, it warns that publishing updates the live site. A failed push leaves the commit local so you can retry with `git push`.
+
 The following remain in code rather than `content.json`: the name and role label; contact and social URLs and labels; API usernames and endpoints; navigation, resume actions, learning-card copy, section headings and presentation labels; theme colors, layout, and component behavior.
 
 ### Resume asset discrepancy

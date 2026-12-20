@@ -7,7 +7,9 @@ export const ABOUT = {
 }
 
 const education = CONTENT.education
-const cgpa = [education.cgpaLabel, education.cgpaValue].filter((value) => value.trim()).join(': ')
+const cgpa = education.cgpaValue.trim()
+  ? [education.cgpaLabel, education.cgpaValue].filter((value) => value.trim()).join(': ')
+  : ''
 
 export const EDUCATION = {
   eyebrow: 'EDUCATION',
