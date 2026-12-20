@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "about": {
+    "paragraphs": [
+      "I enjoy turning ideas into focused, useful digital experiences.",
+      "Currently studying computer science in Pune and building a strong foundation in modern web development and problem solving."
+    ],
+    "topics": [
+      {
+        "label": "Smart Campus",
+        "target": "projects"
+      },
+      {
+        "label": "CampusCode ReBuild '26 hackathon rounds",
+        "target": "projects"
+      },
+      {
+        "label": "DSA and LeetCode",
+        "target": "learning"
+      },
+      {
+        "label": "React (learning)",
+        "target": "skills"
+      }
+    ]
+  },
+  "highlights": {
+    "achievements": [
+      "IEEE SYNAPSE 2026, 9th rank"
+    ],
+    "strengths": "Problem-solving, teamwork, willingness to learn",
+    "careerObjective": ""
+  },
+  "education": {
+    "institution": "AISSMS Institute of Information Technology, Pune",
+    "degree": "B.E. Computer Science Engineering",
+    "graduation": "Expected graduation: 2029",
+    "cgpaLabel": "First-year CGPA",
+    "cgpaValue": "7.6/10"
+  },
+  "projects": [
+    {
+      "badge": "Individual project",
+      "title": "Smart Campus",
+      "description": "A two-dashboard campus issue tracker. Students report campus issues such as furniture and appliance problems. Administrators search and filter reports, assign someone to each issue, and mark reports as resolved.",
+      "stack": [
+        "React",
+        "JavaScript",
+        "Vite",
+        "CSS",
+        "Supabase",
+        "PostgreSQL"
+      ],
+      "repoUrl": "https://github.com/solapuresanskar01-spec/smart-campus",
+      "liveUrl": "https://smart-campus-alpha-five.vercel.app",
+      "image": "/assets/projects/smart-campus-admin.webp",
+      "imageAlt": "Smart Campus admin dashboard showing report totals, search and filter controls, and issue cards"
+    },
+    {
+      "badge": "Hackathon",
+      "title": "CampusCode, ReBuild '26 Round 1",
+      "description": "Recreated the CampusCode landing page, login page, registration page and student dashboard.",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "repoUrl": "https://github.com/solapuresanskar01-spec/campuscode-rebuild",
+      "liveUrl": "https://campuscode-rebuild-virid.vercel.app",
+      "image": "/assets/projects/campuscode-round1.webp",
+      "imageAlt": "CampusCode landing page hero with the headline Build Compete Ship"
+    },
+    {
+      "badge": "Hackathon",
+      "title": "CampusCode, ReBuild '26 Round 2",
+      "description": "An original front-end recreation and redesign of CampusCode for ReBuild '26 Round 2.",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "repoUrl": "https://github.com/solapuresanskar01-spec/campuscode-rebuild26-round2",
+      "liveUrl": "https://campuscode-rebuild26-round2.vercel.app",
+      "image": "/assets/projects/campuscode-round2.webp",
+      "imageAlt": "CampusCode sign-in page with a welcome headline and a demo security code check"
+    }
+  ],
+  "skills": [
+    {
+      "group": "Languages",
+      "items": [
+        "C++",
+        "Python",
+        "JavaScript"
+      ]
+    },
+    {
+      "group": "Frontend",
+      "items": [
+        "HTML",
+        "CSS",
+        "React (learning)"
+      ]
+    },
+    {
+      "group": "Backend & hosting",
+      "items": [
+        "Supabase",
+        "Vercel"
+      ]
+    },
+    {
+      "group": "Tools",
+      "items": [
+        "Git/GitHub (basic)"
+      ]
+    }
+  ],
+  "certifications": [],
+  "gfgBadges": []
+}
